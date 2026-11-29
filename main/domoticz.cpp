@@ -759,6 +759,21 @@ int main(int argc, char**argv)
 				FixFolderEnding(szStartupFolder);
 			}
 		}
+		if (cmdLine.HasSwitch("-netatmojson"))
+		{
+			if (cmdLine.GetArgumentCount("-netatmojson") != 1)
+			{
+				_log.Log(LOG_ERROR, "Please specify 1 or 0 for -netatmojson");
+				return 1;
+			}
+			const std::string value = cmdLine.GetSafeArgument("-netatmojson", 0, "0");
+			if (value != "0" && value != "1")
+			{
+				_log.Log(LOG_ERROR, "Invalid value for -netatmojson; use 1 to enable or 0 to disable");
+				return 1;
+			}
+			m_mainworker.m_bNetatmoSaveJson = (value == "1");
+		}
 	}
 
 	if (!logfile.empty())
