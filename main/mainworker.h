@@ -87,6 +87,8 @@ public:
 
 	void ForceLogNotificationCheck();
 
+	bool m_bNetatmoSaveJson{ false };
+
 	bool RestartHardware(const std::string &idx);
 
 	bool AddHardwareFromParams(int ID, const std::string &Name, bool Enabled, _eHardwareTypes Type, const uint32_t LogLevelEnabled, const std::string &Address, uint16_t Port, const std::string &SerialPort,
