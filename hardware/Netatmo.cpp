@@ -3857,146 +3857,319 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						SendWind(crcId, batteryLevel, wind_angle, wind_strength, wind_gust, wind_Temp, wind_Chill, false, false, moduleName, mrf_status);
 					}
 					Debug(DEBUG_HARDWARE, "Type = %s", type.c_str());
+					bool Seperated_selector = true;
+					bool thermostat6 = false;
+					int unit = NETATMO_PRESET_UNIT;
+					auto result = m_sql.safe_query("SELECT ID, nValue, sValue FROM DeviceStatus WHERE (HardwareID==%d) AND (DeviceID=='%08X') AND (Unit==%d)", m_HwdID, crcId, unit);
 
-					if ((type == "NTE") || (type == "NVE") || (type == "OTM"))
+					if (result.empty())
 					{
-						int ChildID = 17;
-						const uint8_t Unit = 7;
-						int roomIndex = 0;
-						//Find the room info
-						std::string roomName = m_RoomNames[roomNetatmoID];
-						std::string roomType = m_Types[roomNetatmoID];
-						std::string module_Category = m_Module_category[module_id];
-						std::string room_setpoint = m_Room_setpoint[roomNetatmoID];
-						std::string room_mode = m_Room_mode[roomNetatmoID];
-						std::string room_temp = m_Room_Temp[roomNetatmoID];
-						nDevice.roomNetatmoID = roomNetatmoID;
-						std::string module_name = m_ThermostatName[module_id];
-						std::string mac_NTDC = m_Room_mode[bridge];
-						std::string home_id = m_DeviceHomeID[roomNetatmoID];            // Home_ID
-						std::string index_homeid = m_ThermostatName[home_id];
-						std::string home_mode = m_Room_mode[home_id];
-
-						//integrated Selector Switch
-						//Debug(DEBUG_HARDWARE, "integrated Switch %s Room %s device %s | %s %s Bridge %s Home %s index %s mode %s", room_mode.c_str(), roomName.c_str(), roomNetatmoID.c_str(), module_id.c_str(), module_name.c_str(), bridge.c_str(), home_id.c_str(), index_homeid.c_str(), home_mode.c_str());
-						
-						//int Room_int = stoi(roomNetatmoID); // std::__throw_out_of_range
-						m_DeviceModuleID[Room_int] = roomNetatmoID;            // mac-adres
-						m_RoomIDs[roomNetatmoID] = roomNetatmoID;
-						//type_module == "room";
-						m_ModuleNames[module_id] = moduleName;
-
-						float SP_temp;
-						if (!room_setpoint.empty())
-						{
-							SP_temp = std::stof(room_setpoint);
-						}
-						else
-							Log(LOG_ERROR, "NetatmoThermostat: Error setpoint! - Check Battery/module Connection");
-						// thermostatModuleID
-						uint64_t mid = convert_mac(module_id);
-						int Hardware_int = (int)mid;
-						//Debug(DEBUG_HARDWARE, "roomNetatmoID %d  %d -  %s %s in Home; %s", crcId , Hardware_int, module_id.c_str(), roomNetatmoID.c_str(), home_id.c_str());
-						m_thermostatModuleID[crcId] = module_id;              // mac-adres
-						//m_RoomIDs[module_id] = roomNetatmoID;                 // Room Netatmo ID
-						//m_DeviceHomeID[roomNetatmoID] = home_id;            // Home_ID
-						m_ModuleIDs[mid] = crcId;
-						//float room_measured = std::stof(room_temp);
-						m_thermostatModuleID[crcId] = module_id;     // mac-adres
-
-						std::stringstream t_R;
-						t_R << room_temp;
-						t_R >> Temp;
-						if (!m_ThermostatName[module_id].empty() && !room_setpoint.empty())
-						{
-							Debug(DEBUG_HARDWARE, "Thermostat Sensor Switch %s", moduleName.c_str());
-							SendThermostatSensor(crcId, (uint8_t)((crcId & 0x00FF0000) >> 16), (crcId & 0XFF00) >> 8, crcId & 0XFF, Unit, batteryLevel, SP_temp, Temp, moduleName);
-						}
-						//Thermostat mode switch (actively changing thermostat schedule)
-						std::string allSchName = "Off - Frost Guard";
-						std::string allSchAction = "";
-						//Store Home_ID from crcID
-						std::stringstream uid;
-                        uid << crcId;
-						m_ScheduleHomes[crcId] = home_id;
-						std::stringstream Hardware_str;
-						Hardware_str << Hardware_int;
-						m_ScheduleHomes[Hardware_int] = home_id;
-						//Debug(DEBUG_HARDWARE, "Hardware_int %08X (%d) %s", Hardware_int, Hardware_int, home_id.c_str());
-
-						std::map<int, std::string> Schedule_ID = m_ScheduleID_s[index_homeid];
-						//Selected Index for the dropdown list
-						std::stringstream ssv;
-						int schedule = m_selected_Schedule[index_homeid];
-
-						for (std::map<int, std::string>::const_iterator itt = Schedule_ID.begin(); itt != Schedule_ID.end(); ++itt)
-						{
-							std::string id = itt->second;
-							if (id == home_mode)
-								schedule = itt->first;
-
-							//Debug(DEBUG_HARDWARE, "Schedule %d %s Name %s - mode %s %s", itt->first, id.c_str(), m_Schedule_Names[id].c_str(), home_mode.c_str(), ssv.str().c_str());
-							allSchName = allSchName + "|" + m_Schedule_Names[id];
-							std::stringstream ss;
-							ss << itt->first;
-						}
-
-						//Debug(DEBUG_HARDWARE, "allSchName Data %s Room_ID %s selected %s", allSchName.c_str(), roomNetatmoID.c_str(), ssv.str());
-						ssv << schedule;
-						//create update / domoticz device
-						SendSelectorSwitch(crcId, ChildID, ssv.str(), module_name, 15, true, allSchName, allSchAction, false, m_Name);   // No RF-level - Battery level visible
+						Debug(DEBUG_HARDWARE, "New Combined Selector Switch");
+						Seperated_selector = false;
 					}
-					if ((type == "NATherm1") || (type == "NRV"))
+
+					unit = 7;
+					auto result = m_sql.safe_query("SELECT ID, nValue, sValue FROM DeviceStatus WHERE (HardwareID==%d) AND (DeviceID=='%08X') AND (Unit==%d)", m_HwdID, crcId, unit);
+
+					if (result.empty())
 					{
-						int ChildID = 0;
-						int roomIndex = 0;
-						//Find the room info
-						roomNetatmoID = m_RoomIDs[module_id];
-						std::string aName = moduleName + " - Heating Status";
-						std::string roomName = m_RoomNames[roomNetatmoID];
-						std::string roomType = m_Types[roomNetatmoID];
-						std::string module_Category = m_Module_category[module_id];
-						std::string room_setpoint = m_Room_setpoint[roomNetatmoID];
-						std::string room_mode = m_Room_mode[roomNetatmoID];
-						std::string room_temp = m_Room_Temp[roomNetatmoID];
-						const uint8_t Unit = 7;
-						nDevice.roomNetatmoID = roomNetatmoID;
-						//int sp_temp = stoi(room_setpoint);           // string to int
+						Debug(DEBUG_HARDWARE, "New Thermostat 6");
+						thermostat6 = true;
+					}
 
-						//Room Selector Switch
-						//Debug(DEBUG_HARDWARE, "Schedule Selector Switch %s Room %s device %s | %s", room_mode.c_str(), roomName.c_str(), roomNetatmoID.c_str(), module_id.c_str());
-						uint64_t roomid = convert_mac(roomNetatmoID);
-						Room_int = int(roomid);
-						//int Room_int = stoi(roomNetatmoID); // std::__throw_out_of_range
-						m_DeviceModuleID[Room_int] = roomNetatmoID;            // mac-adres
-						m_RoomIDs[roomNetatmoID] = roomNetatmoID;
-						//type_module == "room";
-						m_ModuleNames[module_id] = moduleName;
-
-						float SP_temp;
-						if (!room_setpoint.empty())
+					if (!Seperated_selector)
+					{
+						if ((type == "NTE") || (type == "NVE") || (type == "OTM") || (type == "NATherm1") || (type == "NRV"))
 						{
-							SP_temp = std::stof(room_setpoint);
-							SendSetPointSensor(crcId, (uint8_t)((crcId & 0x00FF0000) >> 16), (crcId & 0XFF00) >> 8, crcId & 0XFF, Unit, batteryLevel, SP_temp, moduleName);   // No RF-level
+							int ChildID = 17;
+							const uint8_t Unit = 7;
+							int roomIndex = 0;
+							//Find the room info
+							std::string roomName = m_RoomNames[roomNetatmoID];
+							std::string roomType = m_Types[roomNetatmoID];
+							std::string module_Category = m_Module_category[module_id];
+							std::string room_setpoint = m_Room_setpoint[roomNetatmoID];
+							std::string room_mode = m_Room_mode[roomNetatmoID];
+							std::string room_temp = m_Room_Temp[roomNetatmoID];
+							nDevice.roomNetatmoID = roomNetatmoID;
+							std::string module_name = m_ThermostatName[module_id];
+							std::string mac_NTDC = m_Room_mode[bridge];
+							std::string home_id = m_DeviceHomeID[roomNetatmoID];            // Home_ID
+							std::string index_homeid = m_ThermostatName[home_id];
+							std::string home_mode = m_Room_mode[home_id];
+
+							//integrated Selector Switch
+							//Debug(DEBUG_HARDWARE, "integrated Switch %s Room %s device %s | %s %s Bridge %s Home %s index %s mode %s", room_mode.c_str(), roomName.c_str(), roomNetatmoID.c_str(), module_id.c_str(), module_name.c_str(), bridge.c_str(), home_id.c_str(), index_homeid.c_str(), home_mode.c_str());
+						
+							//int Room_int = stoi(roomNetatmoID); // std::__throw_out_of_range
+							m_DeviceModuleID[Room_int] = roomNetatmoID;            // mac-adres
+							m_RoomIDs[roomNetatmoID] = roomNetatmoID;
+							//type_module == "room";
+							m_ModuleNames[module_id] = moduleName;
+
+							float SP_temp;
+							if (!room_setpoint.empty())
+							{
+								SP_temp = std::stof(room_setpoint);
+							}
+							else
+								Log(LOG_ERROR, "NetatmoThermostat: Error setpoint! - Check Battery/module Connection");
+							// thermostatModuleID
+							uint64_t mid = convert_mac(module_id);
+							int Hardware_int = (int)mid;
+							//Debug(DEBUG_HARDWARE, "roomNetatmoID %d  %d -  %s %s in Home; %s", crcId , Hardware_int, module_id.c_str(), roomNetatmoID.c_str(), home_id.c_str());
+							m_thermostatModuleID[crcId] = module_id;              // mac-adres
+							//m_RoomIDs[module_id] = roomNetatmoID;                 // Room Netatmo ID
+							//m_DeviceHomeID[roomNetatmoID] = home_id;            // Home_ID
+							m_ModuleIDs[mid] = crcId;
+							//float room_measured = std::stof(room_temp);
+							m_thermostatModuleID[crcId] = module_id;     // mac-adres
+
+							std::stringstream t_R;
+							t_R << room_temp;
+							t_R >> Temp;
+							if (!m_ThermostatName[module_id].empty() && !room_setpoint.empty() && thermostat6)
+							{
+								Debug(DEBUG_HARDWARE, "Thermostat Sensor Switch %s", moduleName.c_str());
+								SendThermostatSensor(crcId, (uint8_t)((crcId & 0x00FF0000) >> 16), (crcId & 0XFF00) >> 8, crcId & 0XFF, Unit, batteryLevel, SP_temp, Temp, moduleName);
+							}
+							//Thermostat mode switch (actively changing thermostat schedule)
+							std::string allSchName = "Off - Frost Guard";
+							std::string allSchAction = "";
+							//Store Home_ID from crcID
+							std::stringstream uid;
+							uid << crcId;
+							m_ScheduleHomes[crcId] = home_id;
+							std::stringstream Hardware_str;
+							Hardware_str << Hardware_int;
+							m_ScheduleHomes[Hardware_int] = home_id;
+							//Debug(DEBUG_HARDWARE, "Hardware_int %08X (%d) %s", Hardware_int, Hardware_int, home_id.c_str());
+
+							std::map<int, std::string> Schedule_ID = m_ScheduleID_s[index_homeid];
+							//Selected Index for the dropdown list
+							std::stringstream ssv;
+							int schedule = m_selected_Schedule[index_homeid];
+
+							for (std::map<int, std::string>::const_iterator itt = Schedule_ID.begin(); itt != Schedule_ID.end(); ++itt)
+							{
+								std::string id = itt->second;
+								if (id == home_mode)
+									schedule = itt->first;
+
+								//Debug(DEBUG_HARDWARE, "Schedule %d %s Name %s - mode %s %s", itt->first, id.c_str(), m_Schedule_Names[id].c_str(), home_mode.c_str(), ssv.str().c_str());
+								allSchName = allSchName + "|" + m_Schedule_Names[id];
+								std::stringstream ss;
+								ss << itt->first;
+							}
+
+							//Debug(DEBUG_HARDWARE, "allSchName Data %s Room_ID %s selected %s", allSchName.c_str(), roomNetatmoID.c_str(), ssv.str());
+							ssv << schedule;
+							//create update / domoticz device
+							SendSelectorSwitch(crcId, ChildID, ssv.str(), module_name, 15, true, allSchName, allSchAction, false, m_Name);   // No RF-level - Battery level visible
 						}
-						else
-							Log(LOG_ERROR, "NetatmoThermostat: Error setpoint! - Check Battery/module Connection");
+					}
+					else
+					{
+						if ((type == "NATherm1") || (type == "NRV"))
+						{
+							int ChildID = 0;
+							int roomIndex = 0;
+							//Find the room info
+							roomNetatmoID = m_RoomIDs[module_id];
+							std::string aName = moduleName + " - Heating Status";
+							std::string roomName = m_RoomNames[roomNetatmoID];
+							std::string roomType = m_Types[roomNetatmoID];
+							std::string module_Category = m_Module_category[module_id];
+							std::string room_setpoint = m_Room_setpoint[roomNetatmoID];
+							std::string room_mode = m_Room_mode[roomNetatmoID];
+							std::string room_temp = m_Room_Temp[roomNetatmoID];
+							const uint8_t Unit = 7;
+							nDevice.roomNetatmoID = roomNetatmoID;
+							//int sp_temp = stoi(room_setpoint);           // string to int
 
-						// thermostatModuleID
-						uint64_t mid = convert_mac(module_id);
-						int Hardware_int = (int)mid;
-						//Debug(DEBUG_HARDWARE, "roomNetatmoID %d  %d -  %s %s in Home; %s", crcId , Hardware_int, module_id.c_str(), roomNetatmoID.c_str(), home_id.c_str());
-						m_thermostatModuleID[crcId] = module_id;              // mac-adres
-						//m_RoomIDs[module_id] = roomNetatmoID;                 // Room Netatmo ID
-						//m_DeviceHomeID[roomNetatmoID] = home_id;            // Home_ID
-						m_ModuleIDs[mid] = crcId;
-						//float room_measured = std::stof(room_temp);
-						m_thermostatModuleID[crcId] = module_id;     // mac-adres
+							//Room Selector Switch
+							//Debug(DEBUG_HARDWARE, "Schedule Selector Switch %s Room %s device %s | %s", room_mode.c_str(), roomName.c_str(), roomNetatmoID.c_str(), module_id.c_str());
+							uint64_t roomid = convert_mac(roomNetatmoID);
+							Room_int = int(roomid);
+							//int Room_int = stoi(roomNetatmoID); // std::__throw_out_of_range
+							m_DeviceModuleID[Room_int] = roomNetatmoID;            // mac-adres
+							m_RoomIDs[roomNetatmoID] = roomNetatmoID;
+							//type_module == "room";
+							m_ModuleNames[module_id] = moduleName;
 
-						std::stringstream t_R;
-						t_R << room_temp;
-						t_R >> Temp;
-						SendTempSensor(crcId, batteryLevel, Temp, moduleName, mrf_status);
+							float SP_temp;
+							if (!room_setpoint.empty())
+							{
+								SP_temp = std::stof(room_setpoint);
+								SendSetPointSensor(crcId, (uint8_t)((crcId & 0x00FF0000) >> 16), (crcId & 0XFF00) >> 8, crcId & 0XFF, Unit, batteryLevel, SP_temp, moduleName);   // No RF-level
+							}
+							else
+								Log(LOG_ERROR, "NetatmoThermostat: Error setpoint! - Check Battery/module Connection");
+
+							// thermostatModuleID
+							uint64_t mid = convert_mac(module_id);
+							int Hardware_int = (int)mid;
+							//Debug(DEBUG_HARDWARE, "roomNetatmoID %d  %d -  %s %s in Home; %s", crcId , Hardware_int, module_id.c_str(), roomNetatmoID.c_str(), home_id.c_str());
+							m_thermostatModuleID[crcId] = module_id;              // mac-adres
+							//m_RoomIDs[module_id] = roomNetatmoID;                 // Room Netatmo ID
+							//m_DeviceHomeID[roomNetatmoID] = home_id;            // Home_ID
+							m_ModuleIDs[mid] = crcId;
+							//float room_measured = std::stof(room_temp);
+							m_thermostatModuleID[crcId] = module_id;     // mac-adres
+
+							std::stringstream t_R;
+							t_R << room_temp;
+							t_R >> Temp;
+							SendTempSensor(crcId, batteryLevel, Temp, moduleName, mrf_status);
+						}
+						if (type == "NATherm1")
+						{
+							//Store Home_ID from crcID
+							std::stringstream uid;
+							uid << crcId;
+							m_ScheduleHomes[crcId] = home_id;
+							std::stringstream Hardware_str;
+							Hardware_str << Hardware_int;
+							m_ScheduleHomes[Hardware_int] = home_id;
+							if (m_Room_mode[roomNetatmoID] == "home")
+							{
+								room_mode_str = "10";
+							}
+							else if (m_Room_mode[roomNetatmoID] == "manual")
+							{
+								m_Room_mode[roomNetatmoID] = "manual";
+								room_mode_str = "20";
+							}
+							else if (m_Room_mode[roomNetatmoID] == "max")
+							{
+								m_Room_mode[roomNetatmoID] = "max";
+								room_mode_str = "30";
+							}
+							else
+							{
+								// Thermostat therm_setpoint_mode: schedule / manual / max / away / hg
+								//m_Room_mode[roomNetatmoID] = "home";
+								room_mode_str = "10";
+							}
+	
+							if (setModeSwitch)
+							{
+								//Debug(DEBUG_HARDWARE, "Room mode %s %s %s", m_Room_mode[roomNetatmoID].c_str(), roomNetatmoID.c_str(), room_mode_str.c_str());
+								//Max mode can only be applied on thermostat room
+								SendSelectorSwitch(Room_int, 16, room_mode_str, moduleName + " - Room", 15, true, "Off|Home|Manual|Max", "", true, m_Name);   // No RF-level - Battery level visible
+							}
+							else
+								Log(LOG_ERROR, "NetatmoThermostat: Error Room Thermostat not available!");
+						}
+						if ((type == "NATherm1") || (type == "NRV"))
+						{
+							//Thermostat schedule switch (actively changing thermostat schedule)
+							std::string allSchName = "Off";
+							std::string allSchAction = "";
+							std::string SschAction = "";
+							//Store Home_ID from crcID
+							std::stringstream uid;
+                    	    uid << crcId;
+							m_ScheduleHomes[crcId] = home_id;
+							std::stringstream Hardware_str;
+							Hardware_str << Hardware_int;
+							m_ScheduleHomes[Hardware_int] = home_id;
+							//Debug(DEBUG_HARDWARE, "Hardware_int %08X (%d) %s", Hardware_int, Hardware_int, home_id.c_str());
+
+							std::map<int, std::string> Schedule_ID = m_ScheduleID_s[home_id];
+
+							for (std::map<int, std::string>::const_iterator itt = Schedule_ID.begin(); itt != Schedule_ID.end(); ++itt)
+							{
+								std::string id = itt->second;
+								//Debug(DEBUG_HARDWARE, "Schedule %s Name %s", id.c_str(), m_Schedule_Names[id].c_str());
+								allSchName = allSchName + "|" + m_Schedule_Names[id];
+								std::stringstream ss;
+								ss << itt->first;
+							}
+
+							int index = 10;
+							//Debug(DEBUG_HARDWARE, "allSchName Data %s", allSchName.c_str());
+
+							//Selected Index for the dropdown list
+							std::string selected;
+							std::stringstream ssv;
+							ssv << m_selected_Schedule[home_id];
+							ssv >> selected;
+							//Debug(DEBUG_HARDWARE, "Schedule selector %s %s %s %d", selected.c_str(), roomNetatmoID.c_str(), moduleName.c_str(), Hardware_int);
+
+							//create update / domoticz device
+							SendSelectorSwitch(Hardware_int, 2, selected, moduleName + " - Schedule", 15, true, allSchName, allSchAction, true, m_Name);   // No RF-level - Battery level visible
+
+							std::string sName = moduleName + " - mode";
+							std::string setpoint_mode = m_Room_mode[roomNetatmoID];
+							std::string setpoint_mode_str;
+							if (setpoint_mode == "away")
+							{
+								setpoint_mode_str = "20";
+								setpoint_mode_i = 20;
+							}
+							else if (setpoint_mode == "hg")
+							{
+								// Frost Guard mode
+								setpoint_mode_str = "30";
+								setpoint_mode_i = 30;
+							}
+							else
+							{
+								setpoint_mode_str = "10";
+								setpoint_mode_i = 10;
+							}
+							if (setModeSwitch)
+							{
+								//Debug(DEBUG_HARDWARE, "Schedule mmode %s %s %s %s %d", m_Room_mode[roomNetatmoID].c_str(), roomNetatmoID.c_str(), selected.c_str(), setpoint_mode_str.c_str(), crcId);
+								SendSelectorSwitch(crcId, NETATMO_PRESET_UNIT, setpoint_mode_str, sName, 15, true, "Off|On|Away|Frost Guard", SschAction, true, m_Name);   // No RF-level - Battery level visible
+							}
+							else
+								Log(LOG_ERROR, "NetatmoThermostat: Error not available!");
+
+							m_thermostatModuleID[crcId] = module_id;                // mac-adres
+							m_DeviceHomeID[roomNetatmoID] = home_id;              // Home_ID
+						}
+						if (type == "NRV")
+						{
+							//Debug(DEBUG_HARDWARE, "NRV");
+							if (m_Room_mode[roomNetatmoID] == "home")
+							{
+								room_mode_str = "10";
+							}
+							else if (m_Room_mode[roomNetatmoID] == "manual")
+							{
+								m_Room_mode[roomNetatmoID] = "manual";
+								room_mode_str = "20";
+							}
+							else
+							{
+								// Thermostat therm_setpoint_mode: schedule / manual / max / away / hg
+								//m_Room_mode[roomNetatmoID] = "home";
+								room_mode_str = "10";
+							}
+							if (setModeSwitch)
+							{
+								Debug(DEBUG_HARDWARE, "Room mode %s %s %s", m_Room_mode[roomNetatmoID].c_str(), roomNetatmoID.c_str(), room_mode_str.c_str());
+								//Max mode can only be applied on thermostat room
+								// home / manual / away / frostguard mode / off
+								SendSelectorSwitch(Room_int, 16, room_mode_str, moduleName + " - Room", 15, true, "Off|Home|Manual", "", true, m_Name);   // No RF-level - Battery level visible
+							}
+							else
+								Log(LOG_ERROR, "NetatmoThermostat: Error Room Valve not available!");
+
+							int ChildID = NETATMO_PRESET_UNIT;
+							auto result = m_sql.safe_query("SELECT ID, nValue, sValue FROM DeviceStatus WHERE (HardwareID==%d) AND (DeviceID=='%08X') AND (Unit==%d)", m_HwdID, crcId, ChildID);
+
+							if (!result.empty())
+							{
+								int uId = std::stoi(result[0][0]);
+								int nValue = std::stoi(result[0][1]);
+								std::string sValue = result[0][2];
+								//Debug(DEBUG_HARDWARE, "NRV uId %d", uId);
+								m_sql.UpdateDeviceValue("CustomImage", 36, std::to_string(uId));           //36
+							}
+						}
 					}
 					if ((type == "NATherm1") || (type == "NTE"))
 					{
@@ -4012,169 +4185,18 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 
 							if (!result.empty())
 							{
-								//
-								int uId = std::stoi(result[0][0]);
-								int nValue = std::stoi(result[0][1]);
-								std::string sValue = result[0][2];
-								//Debug(DEBUG_HARDWARE, "NATherm1 uId %d", uId);
-								m_PowerDeviceID[uId] = home_id;
+									//
+									int uId = std::stoi(result[0][0]);
+									int nValue = std::stoi(result[0][1]);
+									std::string sValue = result[0][2];
+									//Debug(DEBUG_HARDWARE, "NATherm1 uId %d", uId);
+									m_PowerDeviceID[uId] = home_id;
 
-								if (m_bFirstTimeHomeStatus)
-								{
 									//m_sql.UpdateDeviceValue("SwitchType", STYPE_Dusk, std::to_string(uId));  //12
 									m_sql.UpdateDeviceValue("SwitchType", STYPE_Contact, std::to_string(uId)); // 2
 									//m_sql.UpdateDeviceValue("CustomImage", 15, std::to_string(uId));         //15 Thermometer
 									m_sql.UpdateDeviceValue("CustomImage", 19, std::to_string(uId));           //19 Sun
-								}
 							}
-						}
-					}
-					if (type == "NATherm1")
-					{
-						//Store Home_ID from crcID
-						std::stringstream uid;
-						uid << crcId;
-						m_ScheduleHomes[crcId] = home_id;
-						std::stringstream Hardware_str;
-						Hardware_str << Hardware_int;
-						m_ScheduleHomes[Hardware_int] = home_id;
-						if (m_Room_mode[roomNetatmoID] == "home")
-						{
-							room_mode_str = "10";
-						}
-						else if (m_Room_mode[roomNetatmoID] == "manual")
-						{
-							m_Room_mode[roomNetatmoID] = "manual";
-							room_mode_str = "20";
-						}
-						else if (m_Room_mode[roomNetatmoID] == "max")
-						{
-							m_Room_mode[roomNetatmoID] = "max";
-							room_mode_str = "30";
-						}
-						else
-						{
-							// Thermostat therm_setpoint_mode: schedule / manual / max / away / hg
-							//m_Room_mode[roomNetatmoID] = "home";
-							room_mode_str = "10";
-						}
-	
-						if (setModeSwitch)
-						{
-								//Debug(DEBUG_HARDWARE, "Room mode %s %s %s", m_Room_mode[roomNetatmoID].c_str(), roomNetatmoID.c_str(), room_mode_str.c_str());
-								//Max mode can only be applied on thermostat room
-								SendSelectorSwitch(Room_int, 16, room_mode_str, moduleName + " - Room", 15, true, "Off|Home|Manual|Max", "", true, m_Name);   // No RF-level - Battery level visible
-						}
-						else
-								Log(LOG_ERROR, "NetatmoThermostat: Error Room Thermostat not available!");
-					}
-					if ((type == "NATherm1") || (type == "NRV"))
-					{
-						//Thermostat schedule switch (actively changing thermostat schedule)
-						std::string allSchName = "Off";
-						std::string allSchAction = "";
-						std::string SschAction = "";
-						//Store Home_ID from crcID
-						std::stringstream uid;
-                        uid << crcId;
-						m_ScheduleHomes[crcId] = home_id;
-						std::stringstream Hardware_str;
-						Hardware_str << Hardware_int;
-						m_ScheduleHomes[Hardware_int] = home_id;
-						//Debug(DEBUG_HARDWARE, "Hardware_int %08X (%d) %s", Hardware_int, Hardware_int, home_id.c_str());
-
-						std::map<int, std::string> Schedule_ID = m_ScheduleID_s[home_id];
-
-						for (std::map<int, std::string>::const_iterator itt = Schedule_ID.begin(); itt != Schedule_ID.end(); ++itt)
-						{
-							std::string id = itt->second;
-							//Debug(DEBUG_HARDWARE, "Schedule %s Name %s", id.c_str(), m_Schedule_Names[id].c_str());
-							allSchName = allSchName + "|" + m_Schedule_Names[id];
-							std::stringstream ss;
-							ss << itt->first;
-						}
-
-						int index = 10;
-						//Debug(DEBUG_HARDWARE, "allSchName Data %s", allSchName.c_str());
-
-						//Selected Index for the dropdown list
-						std::string selected;
-						std::stringstream ssv;
-						ssv << m_selected_Schedule[home_id];
-						ssv >> selected;
-						//Debug(DEBUG_HARDWARE, "Schedule selector %s %s %s %d", selected.c_str(), roomNetatmoID.c_str(), moduleName.c_str(), Hardware_int);
-
-						//create update / domoticz device
-						SendSelectorSwitch(Hardware_int, 2, selected, moduleName + " - Schedule", 15, true, allSchName, allSchAction, true, m_Name);   // No RF-level - Battery level visible
-
-						std::string sName = moduleName + " - mode";
-						std::string setpoint_mode = m_Room_mode[roomNetatmoID];
-						std::string setpoint_mode_str;
-						if (setpoint_mode == "away")
-						{
-							setpoint_mode_str = "20";
-							setpoint_mode_i = 20;
-						}
-						else if (setpoint_mode == "hg")
-						{
-							// Frost Guard mode
-							setpoint_mode_str = "30";
-							setpoint_mode_i = 30;
-						}
-						else
-						{
-							setpoint_mode_str = "10";
-							setpoint_mode_i = 10;
-						}
-						if (setModeSwitch)
-						{
-							//Debug(DEBUG_HARDWARE, "Schedule mmode %s %s %s %s %d", m_Room_mode[roomNetatmoID].c_str(), roomNetatmoID.c_str(), selected.c_str(), setpoint_mode_str.c_str(), crcId);
-							SendSelectorSwitch(crcId, NETATMO_PRESET_UNIT, setpoint_mode_str, sName, 15, true, "Off|On|Away|Frost Guard", SschAction, true, m_Name);   // No RF-level - Battery level visible
-						}
-						else
-							Log(LOG_ERROR, "NetatmoThermostat: Error not available!");
-
-						m_thermostatModuleID[crcId] = module_id;                // mac-adres
-						m_DeviceHomeID[roomNetatmoID] = home_id;              // Home_ID
-					}
-					if (type == "NRV")
-					{
-						//Debug(DEBUG_HARDWARE, "NRV");
-						if (m_Room_mode[roomNetatmoID] == "home")
-						{
-							room_mode_str = "10";
-						}
-						else if (m_Room_mode[roomNetatmoID] == "manual")
-						{
-							m_Room_mode[roomNetatmoID] = "manual";
-							room_mode_str = "20";
-						}
-						else
-						{
-							// Thermostat therm_setpoint_mode: schedule / manual / max / away / hg
-							//m_Room_mode[roomNetatmoID] = "home";
-							room_mode_str = "10";
-						}
-						if (setModeSwitch)
-						{
-								Debug(DEBUG_HARDWARE, "Room mode %s %s %s", m_Room_mode[roomNetatmoID].c_str(), roomNetatmoID.c_str(), room_mode_str.c_str());
-								//Max mode can only be applied on thermostat room
-								// home / manual / away / frostguard mode / off
-								SendSelectorSwitch(Room_int, 16, room_mode_str, moduleName + " - Room", 15, true, "Off|Home|Manual", "", true, m_Name);   // No RF-level - Battery level visible
-						}
-						else
-								Log(LOG_ERROR, "NetatmoThermostat: Error Room Valve not available!");
-
-						int ChildID = NETATMO_PRESET_UNIT;
-						auto result = m_sql.safe_query("SELECT ID, nValue, sValue FROM DeviceStatus WHERE (HardwareID==%d) AND (DeviceID=='%08X') AND (Unit==%d)", m_HwdID, crcId, ChildID);
-
-						if (!result.empty())
-						{
-								int uId = std::stoi(result[0][0]);
-								int nValue = std::stoi(result[0][1]);
-								std::string sValue = result[0][2];
-								//Debug(DEBUG_HARDWARE, "NRV uId %d", uId);
-								m_sql.UpdateDeviceValue("CustomImage", 36, std::to_string(uId));           //36
 						}
 					}
 
