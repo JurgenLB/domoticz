@@ -1052,9 +1052,10 @@ bool CNetatmo::SetHomeMode(const int id, std::string& mode)
 	std::string sResult;
 	bool bRet = false;              //Parsing status
 	std::string home_data;
+	std::string Home_id = m_ScheduleHomes[uId];                          // home_id from crcId
 	std::string module_id = m_DeviceModuleID[uid];
 	std::string roomNetatmoID = m_RoomIDs[module_id];
-	std::string Home_id = m_DeviceHomeID[roomNetatmoID];      // Home_ID
+	std::string home_id = m_DeviceHomeID[roomNetatmoID];                 // Home_ID
 	//Debug(DEBUG_HARDWARE, "Netatmo Set Homeid %s - Roomid %s - mode %s", Home_id.c_str(), roomNetatmoID.c_str(), mode.c_str());
 
 	home_data = "home_id=" + Home_id + "&mode=" + mode ;
@@ -1723,7 +1724,7 @@ bool CNetatmo::SetSchedule(int uId, int selected)
 	std::string module_id = m_thermostatModuleID[uId];                   // mac-adres
 	std::map<int, std::string> Schedule_ID = m_ScheduleID_s[Home_id];
 	std::string roomNetatmoID = m_RoomIDs[module_id];
-	//Debug(DEBUG_HARDWARE, "Hardware_int %08X (%d) %s", uId, uId, Home_id.c_str());
+	//Debug(DEBUG_HARDWARE, "Hardware_int %08X (%d) %s module %s", uId, uId, Home_id.c_str(), module_id.c_str());
 
 	for (std::map<int, std::string>::const_iterator itt = Schedule_ID.begin(); itt != Schedule_ID.end(); ++itt)
 	{
@@ -1766,7 +1767,7 @@ bool CNetatmo::SetSchedule(int uId, int selected)
 			Log(LOG_ERROR, "Netatmo: Invalid Schedule state!");
 			return false;
 	}
-
+	// Making sure the thermostat is following the schedule.
 	Ret = SetHomeMode(uId, scheduleState);
 	Json::Value json_data;
 	//json_data {"body":{"home":{"id":
@@ -4066,7 +4067,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 							std::string SschAction = "";
 							//Store Home_ID from crcID
 							std::stringstream uid;
-                    	    uid << crcId;
+							uid << crcId;
 							m_ScheduleHomes[crcId] = home_id;
 							std::stringstream Hardware_str;
 							Hardware_str << Hardware_int;
