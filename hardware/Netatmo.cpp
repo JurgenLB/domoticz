@@ -3857,7 +3857,17 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 					}
 					Debug(DEBUG_HARDWARE, "Type = %s", type.c_str());
 
-					if ((type == "NTE") || (type == "NVE") || (type == "OTM"))
+					bool Seperated_selector = false;
+					int unit = NETATMO_PRESET_UNIT;
+					auto result = m_sql.safe_query("SELECT ID, nValue, sValue FROM DeviceStatus WHERE (HardwareID==%d) AND (DeviceID=='%08X') AND (Unit==%d)", m_HwdID, crcId, unit);
+
+					if (!result.empty() && ((type == "NATherm1") || (type == "NRV")))
+					{
+						Debug(DEBUG_HARDWARE, "Detecting Existing Device");
+						Seperated_selector = true;
+					}
+
+					if ((type == "NTE") || (type == "NVE") || (type == "OTM") || (type == "NATherm1") || (type == "NRV"))
 					{
 						int ChildID = 17;
 						const uint8_t Unit = 7;
@@ -3945,8 +3955,9 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						//create update / domoticz device
 						SendSelectorSwitch(crcId, ChildID, ssv.str(), module_name, 15, true, allSchName, allSchAction, false, m_Name);   // No RF-level - Battery level visible
 					}
-					if ((type == "NATherm1") || (type == "NRV"))
+					if (Seperated_selector)
 					{
+						//Old Existing Thermostat Temp. and Setpoint
 						int ChildID = 0;
 						int roomIndex = 0;
 						//Find the room info
@@ -4028,8 +4039,9 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 							}
 						}
 					}
-					if (type == "NATherm1")
+					if (Seperated_selector && (type == "NATherm1"))
 					{
+						// Thermostat Selector "- Room"
 						//Store Home_ID from crcID
 						std::stringstream uid;
 						uid << crcId;
@@ -4067,7 +4079,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						else
 								Log(LOG_ERROR, "NetatmoThermostat: Error Room Thermostat not available!");
 					}
-					if ((type == "NATherm1") || (type == "NRV"))
+					if (Seperated_selector)
 					{
 						//Thermostat schedule switch (actively changing thermostat schedule)
 						std::string allSchName = "Off";
@@ -4136,7 +4148,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						m_thermostatModuleID[crcId] = module_id;                // mac-adres
 						m_DeviceHomeID[roomNetatmoID] = home_id;              // Home_ID
 					}
-					if (type == "NRV")
+					if (Seperated_selector && (type == "NRV"))
 					{
 						//Debug(DEBUG_HARDWARE, "NRV");
 						if (m_Room_mode[roomNetatmoID] == "home")
