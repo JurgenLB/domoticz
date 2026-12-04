@@ -3867,7 +3867,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						Seperated_selector = true;
 					}
 
-					if ((type == "NTE") || (type == "NVE") || (type == "OTM") || (type == "NATherm1") || (type == "NRV"))
+					if ((!Seperated_selector) && ((type == "NTE") || (type == "NVE") || (type == "OTM") || (type == "NATherm1") || (type == "NRV")))
 					{
 						int ChildID = 17;
 						const uint8_t Unit = 7;
@@ -4150,6 +4150,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 					}
 					if (Seperated_selector && (type == "NRV"))
 					{
+						// Valve Selector "- Room"
 						//Debug(DEBUG_HARDWARE, "NRV");
 						if (m_Room_mode[roomNetatmoID] == "home")
 						{
