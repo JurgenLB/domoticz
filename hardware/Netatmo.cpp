@@ -1609,7 +1609,7 @@ void CNetatmo::SetSetpoint(unsigned long ID, const float temp)
 			Log(LOG_ERROR, "NetatmoThermostat : No thermostat found in online devices!");
 			return;
 		}
-		if ((Type == "NTE") || (Type == "NVE") || (Type == "OTM"))
+		if ((Type == "NTE") || (Type == "NVE") || (Type == "OTM") || (Type == "NAC"))
 		{
 			//Thermolink Thermostat - NTDC
 			//The OTM is a heating (modulating) thermostat and takes a therm_setpoint; NTE/NVE take a cooling_setpoint.
@@ -3298,6 +3298,11 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 				float wind_Chill = 0;
 				std::string Temp_outdoor = "0";
 
+				std::string vertical_fan_swing_mode = "0";
+				std::string fan_setpoint_from = "0";
+				std::string fan_mode = "0";
+
+				std::time_t fan_end_time = 0;
 				bool ionflag = 0;
 				int fan_speed = 0;
 				double powerflag = 0;
@@ -3690,6 +3695,30 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						//Debug(DEBUG_HARDWARE, "HomeStatus Module Wind gust angle [%f]", wind_gust_angle);
 					}
 					// Power Devices
+                    if (!module["fan_end_time"].empty())
+					{
+						//null
+						fan_end_time = static_cast<size_t>(module["fan_end_time"].asFloat());
+						//Debug(DEBUG_HARDWARE, "HomeStatus Module fan_end_time [%s]", ctime(&fan_end_time));
+					}
+                    if (!module["fan_mode"].empty())
+					{
+						//manual
+						fan_mode = module["fan_mode"].asString();
+						//Debug(DEBUG_HARDWARE, "HomeStatus Module fan_mode [%s]", fan_mode);
+					}
+					if (!module["fan_setpoint_from"].empty())
+					{
+						//parent
+						fan_setpoint_from = module["fan_setpoint_from"].asString();
+						//Debug(DEBUG_HARDWARE, "HomeStatus Module fan_setpoint_from [%s]", fan_setpoint_from);
+					}
+                    if (!module["vertical_fan_swing_mode"].empty())
+					{
+						//manual
+						vertical_fan_swing_mode = module["vertical_fan_swing_mode"].asString();
+						//Debug(DEBUG_HARDWARE, "HomeStatus Module vertical_fan_swing_mode [%s]", vertical_fan_swing_mode);
+					}
 					if (!module["fan_speed"].empty())
 					{
 						fan_speed = module["fan_speed"].asInt();
@@ -3870,7 +3899,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						Seperated_selector = true;
 					}
 
-					if ((!Seperated_selector) && ((type == "NTE") || (type == "NVE") || (type == "OTM") || (type == "NATherm1") || (type == "NRV")))
+					if ((!Seperated_selector) && ((type == "NTE") || (type == "NVE") || (type == "OTM") || (type == "NATherm1") || (type == "NRV") || (Type == "NAC")))
 					{
 						int ChildID = 17;
 						const uint8_t Unit = 7;
