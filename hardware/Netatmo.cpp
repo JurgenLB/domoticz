@@ -1614,6 +1614,7 @@ void CNetatmo::SetSetpoint(unsigned long ID, const float temp)
 			//Thermolink Thermostat - NTDC
 			//The OTM is a heating (modulating) thermostat and takes a therm_setpoint; NTE/NVE take a cooling_setpoint.
 			//setroomthermpoint is only for ThermRelay devices (NATherm1/NRV), so the OTM must go through setstate here.
+			// NAC is a cooling device, the other are Heatind devices.
 			std::string setpoint_prefix = (Type == "OTM") ? "therm_setpoint_" : "cooling_setpoint_";
 			Json::Value json_data;
 			//json_data {"body":{"home":{"id":
@@ -4332,9 +4333,40 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 					}
 					if (type == "NAC")
 					{
+						// Fan direction
 						std::string DirectionUD;
 						std::string DirectionLR;
-						//SetFanMode(static_cast<unsigned int>(tsen->id), static_cast<uint8_t>(tsen->unitcode), tsen->level);
+						std::string acName = moduleName + " - Airco";
+						int ChildID = 2;
+						int Image = 7;
+						bool bDropdown = true;
+						bool bHideOff = false;
+						std::string Selector;
+						//SendGeneralSwitch(crcId, ChildID, batteryLevel, 1, fan_speed, bName, m_Name, mrf_status);
+						//Fan is preset with 2 speeds
+						if (fan_speed == 0)
+						{
+							nValue = 0;
+							Selector = "0";
+						}
+						else if (fan_speed == 1)
+						{
+							nValue = 10;
+							Selector = "10";
+						}
+						else if (fan_speed == 2)
+						{
+							nValue = 20;
+							Selector = "20";
+						}else if (fan_speed == 3)
+						{
+							nValue = 30;
+							Selector = "30";
+						}
+						SendSelectorSwitch(crcId, NETATMO_PRESET_UNIT, Selector, acName, Image, bDropdown, "Off|Low Speed|Medium Speed|High Speed", "", bHideOff, m_Name);   // No RF-level - Battery level visible
+
+						SendFanSensor(crcId, batteryLevel, fan_speed, acName);
+						//
 					}
 					if (type == "NLE")
 					{
