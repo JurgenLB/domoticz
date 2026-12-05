@@ -4438,8 +4438,8 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						bool bDropdown = true;
 						bool bHideOff = true;
 						std::string Selector;
-						m_PowerDeviceID[crcId] = module_id;
-
+						m_PowerDeviceID[crcId] = acName;
+						Debug(DEBUG_HARDWARE, "Airco crcId %08X", crcId);
 						//SendGeneralSwitch(crcId, ChildID, batteryLevel, 1, fan_speed, bName, m_Name, mrf_status);
 						//
 						if (fan_speed == 0)
