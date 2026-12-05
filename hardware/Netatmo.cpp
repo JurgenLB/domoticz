@@ -698,8 +698,7 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 	//the user has selected in domoticz (actionning a switch....)
 	//Here a LIGHTING2 is used as we have selector switch for
 	//our thermostat / valve devices
-	// To Debug the Hardware on "normal" setup, uncomment lines "Log(LOG_STATUS" (on line 792 - 804 - 1771 - 2110 - 2849)
-	// and additional on lines 890 - 1272 - 1745 - 3150 - 4138.
+	// To Debug the Hardware on "normal" setup, uncomment lines "//Log(LOG_STATUS" and "//Debug(DEBUG_HARDWARE"
 	const tRBUF* pCmd = reinterpret_cast<const tRBUF*>(pdata);
 	unsigned char packettype = pCmd->ICMND.packettype;
 	Debug(DEBUG_HARDWARE, "Netatmo Write to Hardware " );
@@ -767,6 +766,28 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 					return false;
 			}
 		}
+		else if (Type == "NAC")
+		{
+			switch (selectorLevel)
+			{
+				case 0:
+					mode = "off";
+					break;
+				case 10:
+					mode = "1";
+					break;
+				case 20:
+					mode = "2";
+					break;
+				case 30:
+					mode = "3";
+					break;
+				default:
+					Log(LOG_ERROR, "Netatmo: Invalid Speed state!");
+					return false;
+			}
+			
+		}
 		else
 		{
 			switch (selectorLevel)
@@ -815,9 +836,14 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 		std::string macID = m_thermostatModuleID[uid];
 		std::string Type = m_Device_types[macID];
 
-		home_data = "home_id=" + Home_id + "&room_id=" + roomNetatmoID.c_str() + "&mode=" + mode + "&endtime=" + std::to_string(end_time) + "&";
-		// https://api.netatmo.com/api/setroomthermpoint?home_id=xxxxxx&room_id=xxxxxxx&mode=manual&temp=22&endtime=xxxxxxxxx
-		Get_Response_API(NETYPE_SETROOMTHERMPOINT, sResult, home_data, bRet, root, "");
+		if (Type == "NAC")
+			bRet = SetProgramState(uid, selectorLevel);
+		else
+		{
+			home_data = "home_id=" + Home_id + "&room_id=" + roomNetatmoID.c_str() + "&mode=" + mode + "&endtime=" + std::to_string(end_time) + "&";
+			// https://api.netatmo.com/api/setroomthermpoint?home_id=xxxxxx&room_id=xxxxxxx&mode=manual&temp=22&endtime=xxxxxxxxx
+			Get_Response_API(NETYPE_SETROOMTHERMPOINT, sResult, home_data, bRet, root, "");
+		}
 
 		if (!bRet)
 		{
@@ -1100,7 +1126,7 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 	std::string Device_bridge = m_DeviceBridge[module_id];
 	std::string roomNetatmoID = m_RoomIDs[module_id];
 	std::string Home_id = m_DeviceHomeID[roomNetatmoID];      // Home_ID
-	//Debug(DEBUG_HARDWARE, "SetProgramState - Device MAC %s - Type %s Bridge %s State: %d", module_id.c_str(), type_module.c_str(), Device_bridge.c_str(), newState);
+	Debug(DEBUG_HARDWARE, "SetProgramState - Device MAC %s - Type %s Bridge %s State: %d", module_id.c_str(), type_module.c_str(), Device_bridge.c_str(), newState);
 
 	//Log(LOG_STATUS, "SetProgramState - Device MAC %s - Type %s State: %d", module_id.c_str(), type_module.c_str(), newState);
 
@@ -1367,8 +1393,8 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 			//json_data {"body":{"home":{"id":
 			json_data["home"]["id"] = Home_id;
 			json_data["home"]["modules"][0]["id"] = module_id;
-			json_data["home"]["modules"][0]["cooling_setpoint_mode"] = State;
-			//json_data["home"]["modules"][0]["cooling_setpoint_temperature"] = temp;
+			json_data["home"]["modules"][0]["therm_setpoint_mode"] = State;
+			//json_data["home"]["modules"][0]["therm_setpoint_temperature"] = temp;
 			_data = json_data.toStyledString();
 			//setpoint of the room to away or comfort NLC
 			//_data = "{\"home\":{\"id\":\"" + Home_id + "\",\"rooms\":[{\"id\":\"" + module_id + "\",\"therm_setpoint_mode\":\"" + "manual" + "\",\"therm_setpoint_fp\":\"" + "away" + "\",\"therm_setpoint_end_time\":\"" + 1505368800 + "\"}]}}" ;
@@ -1399,6 +1425,36 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 
 			//Home schedule of the room (SMARTHER in cooling)
 			//_data = "{\"home\":{\"id\":\"" + Home_id + "\",\"rooms\":[{\"id\":\"" + module_id + "\",\"cooling_setpoint_mode\":\"" + "home" + "\"}]}}" ;
+		}
+		else if ((type_module == "NAC")
+		{
+			std::string State;
+			switch (newState)
+			{
+			case 0:
+				State = "off";
+				break;
+			case 10:
+				State = "home";
+				break;
+			case 20:
+				State = "manual";
+				break;
+			case 30:
+				State = "max";
+				break;
+			default:
+				Log(LOG_ERROR, "Netatmo: Invalid Room state!");
+				return false;
+			}
+			std::string Home_name = m_PowerDeviceID[uid];
+			Json::Value json_data;
+			//json_data {"body":{"home":{"id":
+			json_data["home"]["id"] = Home_id;
+			json_data["home"]["modules"][0]["id"] = module_id;
+			json_data["home"]["modules"][0]["cooling_setpoint_mode"] = State;
+			//json_data["home"]["modules"][0]["cooling_setpoint_temperature"] = temp;
+			_data = json_data.toStyledString();
 		}
 		else
 		{
