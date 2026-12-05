@@ -4467,34 +4467,34 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						Image = 3;
 						bDropdown = true;
 						bHideOff = false;
-						std::string Selector;
+						std::string selector;
 						m_LightDeviceID[crcId] = module_id;
 						if (fan_mode == "off")
 						{
 							nValue = 0;
-							Selector = "0";
+							selector = "0";
 						}
 						else if (fan_mode == "auto")
 						{
 							nValue = 10;
-							Selector = "10";
+							selector = "10";
 						}
 						else if (fan_mode == "cooling")
 						{
 							nValue = 20;
-							Selector = "20";
+							selector = "20";
 						}
 						else if (fan_mode == "heating")
 						{
 							nValue = 30;
-							Selector = "30";
+							selector = "30";
 						}
 						else if (fan_mode == "manual")
 						{
 							nValue = 40;
-							Selector = "40";
+							selector = "40";
 						}
-						SendSelectorSwitch(crcId, ChildID, Selector, acName, Image, bDropdown, "Off|Auto|Cooling|Heating|Manual", "", bHideOff, m_Name);   // No RF-level - Battery level visible
+						SendSelectorSwitch(crcId, ChildID, selector, acName, Image, bDropdown, "Off|Auto|Cooling|Heating|Manual", "", bHideOff, m_Name);   // No RF-level - Battery level visible
 						
 						SendFanSensor(crcId, batteryLevel, fan_speed, acName);
 						//
