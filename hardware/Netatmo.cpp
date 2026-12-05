@@ -951,7 +951,7 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 		}
 		else
 			return SetSchedule(uid, selectorLevel);
-		
+
 		if (!bRet)
 		{
 			Log(LOG_ERROR, "NetatmoThermostat: Error setting selector!");
@@ -1024,7 +1024,7 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 		}
 		//m_Room_mode[roomNetatmoID] = set_level;
 		// home / manual / away / frostguard mode / off
-		
+
 		return SetProgramState(uid, set_level);
 	}
 	else
@@ -1761,7 +1761,7 @@ bool CNetatmo::SetSchedule(int uId, int selected)
 			scheduleState = "away";     //The Thermostat is currently applying the away temperature
 			break;
 		case 30:
-			scheduleState = "hg";       //he Thermostat is currently applying the frost-guard temperature
+			scheduleState = "hg";       //The Thermostat is currently applying the frost-guard temperature
 			break;
 		default:
 			Log(LOG_ERROR, "Netatmo: Invalid Schedule state!");
@@ -1772,7 +1772,7 @@ bool CNetatmo::SetSchedule(int uId, int selected)
 	Json::Value json_data;
 	//json_data {"body":{"home":{"id":
 	//json_data["home"]["id"] = Home_id;
-	
+
 	_data = json_data.toStyledString();
 	//https://api.netatmo.com/api/switchhomeschedule?home_id=xxxxxxxx&schedule_id=xxxxxxxx
 	std::string home_data = "home_id=" + Home_id + "&schedule_id=" + schedule_Id;
@@ -3695,13 +3695,13 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						//Debug(DEBUG_HARDWARE, "HomeStatus Module Wind gust angle [%f]", wind_gust_angle);
 					}
 					// Power Devices
-                    if (!module["fan_end_time"].empty())
+					if (!module["fan_end_time"].empty())
 					{
 						//null
 						fan_end_time = static_cast<size_t>(module["fan_end_time"].asFloat());
 						//Debug(DEBUG_HARDWARE, "HomeStatus Module fan_end_time [%s]", ctime(&fan_end_time));
 					}
-                    if (!module["fan_mode"].empty())
+					if (!module["fan_mode"].empty())
 					{
 						//manual
 						fan_mode = module["fan_mode"].asString();
@@ -3713,11 +3713,17 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						fan_setpoint_from = module["fan_setpoint_from"].asString();
 						//Debug(DEBUG_HARDWARE, "HomeStatus Module fan_setpoint_from [%s]", fan_setpoint_from);
 					}
-                    if (!module["vertical_fan_swing_mode"].empty())
+					if (!module["vertical_fan_swing_mode"].empty())
 					{
 						//manual
 						vertical_fan_swing_mode = module["vertical_fan_swing_mode"].asString();
 						//Debug(DEBUG_HARDWARE, "HomeStatus Module vertical_fan_swing_mode [%s]", vertical_fan_swing_mode);
+					}
+					if (!module["horizontal_fan_swing_mode"].empty())
+					{
+						//manual
+						vertical_fan_swing_mode = module["horizontal_fan_swing_mode"].asString();
+						//Debug(DEBUG_HARDWARE, "HomeStatus Module horizontal_fan_swing_mode [%s]", horizontal_fan_swing_mode);
 					}
 					if (!module["fan_speed"].empty())
 					{
@@ -3899,7 +3905,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						Seperated_selector = true;
 					}
 
-					if ((!Seperated_selector) && ((type == "NTE") || (type == "NVE") || (type == "OTM") || (type == "NATherm1") || (type == "NRV") || (Type == "NAC")))
+					if ((!Seperated_selector) && ((type == "NTE") || (type == "NVE") || (type == "OTM") || (type == "NATherm1") || (type == "NRV") || (type == "NAC")))
 					{
 						int ChildID = 17;
 						const uint8_t Unit = 7;
@@ -4101,7 +4107,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 							//m_Room_mode[roomNetatmoID] = "home";
 							room_mode_str = "10";
 						}
-	
+
 						if (setModeSwitch)
 						{
 								//Debug(DEBUG_HARDWARE, "Room mode %s %s %s", m_Room_mode[roomNetatmoID].c_str(), roomNetatmoID.c_str(), room_mode_str.c_str());
@@ -4323,6 +4329,12 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						bool bReverseState = false;
 						CreateBlindSwitch(crcId, ChildID, STYPE_BlindsPercentage, bDeviceUsed, bReversePosition, bReverseState, Command, level, moduleName.c_str(), m_Name.c_str(), batteryLevel, mrf_status);
 						m_PowerDeviceID[crcId] = moduleName;
+					}
+					if (type == "NAC")
+					{
+						DirectionUD;
+						DirectionLR;
+						//SetFanMode(static_cast<unsigned int>(tsen->id), static_cast<uint8_t>(tsen->unitcode), tsen->level);
 					}
 					if (type == "NLE")
 					{
