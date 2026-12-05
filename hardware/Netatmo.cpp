@@ -4332,8 +4332,8 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 					}
 					if (type == "NAC")
 					{
-						DirectionUD;
-						DirectionLR;
+						std::string DirectionUD;
+						std::string DirectionLR;
 						//SetFanMode(static_cast<unsigned int>(tsen->id), static_cast<uint8_t>(tsen->unitcode), tsen->level);
 					}
 					if (type == "NLE")
