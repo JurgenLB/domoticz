@@ -4389,6 +4389,8 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 					}
 					if (type == "NAC")
 					{
+						const uint8_t Unit = 2;
+						std::string acName = moduleName + " - Airco";
 						//Find the room info
 						std::string roomName = m_RoomNames[roomNetatmoID];
 						std::string roomType = m_Types[roomNetatmoID];
@@ -4426,7 +4428,6 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						// Fan direction
 						std::string DirectionUD;
 						std::string DirectionLR;
-						std::string acName = moduleName + " - Airco";
 						int ChildID = 2;
 						int Image = 7;
 						bool bDropdown = true;
