@@ -1461,6 +1461,7 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 		{
 			Log(LOG_ERROR, "Netatmo: Invalid Device state!");
 			_data = "";
+			return false;
 		}
 
 		home_data = "&";
@@ -1491,6 +1492,12 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 
 			_data = json_data.toStyledString();
 			//_data = "{\"home\":{\"id\":\"" + Home_id + "\",\"modules\":[{\"id\":\"" + module_id + "\",\"brightness\":\"" + _state + "\",\"bridge\":\"" + Device_bridge + "\"}]}}" ;
+		}
+		else
+		{
+			Log(LOG_ERROR, "Netatmo: Invalid Device state!");
+			_data = "";
+			return false;
 		}
 
 		home_data = "&";
@@ -4467,6 +4474,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						bDropdown = true;
 						bHideOff = false;
 						std::string selector;
+						crcId = crcId + 10;
 						m_LightDeviceID[crcId] = module_id;
 						if (fan_mode == "off")
 						{
