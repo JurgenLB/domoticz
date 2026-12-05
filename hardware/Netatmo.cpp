@@ -4428,7 +4428,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						// Fan direction
 						std::string DirectionUD;
 						std::string DirectionLR;
-						int ChildID = 2;
+						int ChildID = 0;
 						int Image = 7;
 						bool bDropdown = true;
 						bool bHideOff = false;
