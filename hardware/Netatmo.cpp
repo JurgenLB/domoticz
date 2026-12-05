@@ -4389,7 +4389,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 					}
 					if (type == "NAC")
 					{
-						const uint8_t Unit = 2;
+						const uint8_t Unit = 0;
 						std::string acName = moduleName + " - Airco";
 						//Find the room info
 						std::string roomName = m_RoomNames[roomNetatmoID];
@@ -4454,7 +4454,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 							nValue = 30;
 							Selector = "30";
 						}
-						SendSelectorSwitch(crcId, NETATMO_PRESET_UNIT, Selector, acName, Image, bDropdown, "Off|Low Speed|Medium Speed|High Speed", "", bHideOff, m_Name);   // No RF-level - Battery level visible
+						SendSelectorSwitch(crcId, ChildID, Selector, acName, Image, bDropdown, "Off|Low Speed|Medium Speed|High Speed", "", bHideOff, m_Name);   // No RF-level - Battery level visible
 
 						SendFanSensor(crcId, batteryLevel, fan_speed, acName);
 						//
