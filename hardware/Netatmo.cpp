@@ -1426,7 +1426,7 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 			//Home schedule of the room (SMARTHER in cooling)
 			//_data = "{\"home\":{\"id\":\"" + Home_id + "\",\"rooms\":[{\"id\":\"" + module_id + "\",\"cooling_setpoint_mode\":\"" + "home" + "\"}]}}" ;
 		}
-		else if ((type_module == "NAC")
+		else if (type_module == "NAC")
 		{
 			std::string State;
 			switch (newState)
@@ -1435,16 +1435,16 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 				State = "off";
 				break;
 			case 10:
-				State = "home";
+				State = "1";
 				break;
 			case 20:
-				State = "manual";
+				State = "2";
 				break;
 			case 30:
-				State = "max";
+				State = "3";
 				break;
 			default:
-				Log(LOG_ERROR, "Netatmo: Invalid Room state!");
+				Log(LOG_ERROR, "Netatmo: Invalid Airco Speed!");
 				return false;
 			}
 			std::string Home_name = m_PowerDeviceID[uid];
@@ -1452,8 +1452,8 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 			//json_data {"body":{"home":{"id":
 			json_data["home"]["id"] = Home_id;
 			json_data["home"]["modules"][0]["id"] = module_id;
-			json_data["home"]["modules"][0]["cooling_setpoint_mode"] = State;
-			//json_data["home"]["modules"][0]["cooling_setpoint_temperature"] = temp;
+			json_data["home"]["modules"][0]["fan_speed"] = State;
+			
 			_data = json_data.toStyledString();
 		}
 		else
@@ -3958,7 +3958,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 
 					if (!result.empty() && ((type == "NATherm1") || (type == "NRV")))
 					{
-						Debug(DEBUG_HARDWARE, "Detecting Existing Device");
+						Debug(DEBUG_HARDWARE, "Existing Device Detected");
 						Seperated_selector = true;
 					}
 
