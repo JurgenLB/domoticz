@@ -4431,11 +4431,15 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						// Fan direction
 						std::string DirectionUD;
 						std::string DirectionLR;
+
+						// Fan Speed
 						int ChildID = 0;
 						int Image = 7;
 						bool bDropdown = true;
-						bool bHideOff = false;
+						bool bHideOff = true;
 						std::string Selector;
+						m_PowerDeviceID[crcId] = module_id;
+
 						//SendGeneralSwitch(crcId, ChildID, batteryLevel, 1, fan_speed, bName, m_Name, mrf_status);
 						//
 						if (fan_speed == 0)
@@ -4459,6 +4463,39 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						}
 						SendSelectorSwitch(crcId, ChildID, Selector, acName, Image, bDropdown, "Off|Low Speed|Medium Speed|High Speed", "", bHideOff, m_Name);   // No RF-level - Battery level visible
 
+						ChildID = 0;
+						Image = 3;
+						bDropdown = true;
+						bHideOff = false;
+						std::string Selector;
+						m_LightDeviceID[crcId] = module_id;
+						if (fan_mode == "off")
+						{
+							nValue = 0;
+							Selector = "0";
+						}
+						else if (fan_mode == "auto")
+						{
+							nValue = 10;
+							Selector = "10";
+						}
+						else if (fan_mode == "cooling")
+						{
+							nValue = 20;
+							Selector = "20";
+						}
+						else if (fan_mode == "heating")
+						{
+							nValue = 30;
+							Selector = "30";
+						}
+						else if (fan_mode == "manual")
+						{
+							nValue = 40;
+							Selector = "40";
+						}
+						SendSelectorSwitch(crcId, ChildID, Selector, acName, Image, bDropdown, "Off|Auto|Cooling|Heating|Manual", "", bHideOff, m_Name);   // No RF-level - Battery level visible
+						
 						SendFanSensor(crcId, batteryLevel, fan_speed, acName);
 						//
 					}
