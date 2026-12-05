@@ -1430,20 +1430,19 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 		}
 		else if (type_module == "NAC")
 		{
-			std::string State;
 			switch (newState)
 			{
 			case 0:
-				State = "off";
+				_state = 0;
 				break;
 			case 10:
-				State = "1";
+				_state = 1;
 				break;
 			case 20:
-				State = "2";
+				_state = 2;
 				break;
 			case 30:
-				State = "3";
+				_state = 3;
 				break;
 			default:
 				Log(LOG_ERROR, "Netatmo: Invalid Airco Speed!");
@@ -1454,7 +1453,7 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 			//json_data {"body":{"home":{"id":
 			json_data["home"]["id"] = Home_id;
 			json_data["home"]["modules"][0]["id"] = module_id;
-			json_data["home"]["modules"][0]["fan_speed"] = State;
+			json_data["home"]["modules"][0]["fan_speed"] = _state;
 			
 			_data = json_data.toStyledString();
 		}
