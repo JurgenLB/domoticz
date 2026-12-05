@@ -1505,16 +1505,10 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 				State = "auto";
 				break;
 			case 20:
-				State = "cooling";
-				break;
-			case 30:
-				State = "heating";
-				break;
-			case 40:
 				State = "manual";
 				break;
 			default:
-				Log(LOG_ERROR, "Netatmo: Invalid Airco Speed!");
+				Log(LOG_ERROR, "Netatmo: Invalid Airco Mode!");
 				return false;
 			}
 			std::string Home_name = m_PowerDeviceID[uid];
@@ -4505,7 +4499,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						ChildID = 0;
 						Image = 23; // 3 Harddisk
 						bDropdown = true;
-						bHideOff = false;
+						bHideOff = true;
 						std::string selector;
 						crcId = crcId + 10;
 						m_DeviceModuleID[crcId] = module_id;            // mac-adres
@@ -4520,22 +4514,22 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 							nValue = 10;
 							selector = "10";
 						}
-						else if (fan_mode == "cooling")
+						else if (fan_mode == "manual")
 						{
 							nValue = 20;
 							selector = "20";
 						}
-						else if (fan_mode == "heating")
+						else if (fan_mode == "cooling")
 						{
 							nValue = 30;
 							selector = "30";
 						}
-						else if (fan_mode == "manual")
+						else if (fan_mode == "heating")
 						{
 							nValue = 40;
 							selector = "40";
 						}
-						SendSelectorSwitch(crcId, ChildID, selector, acName, Image, bDropdown, "Off|Auto|Cooling|Heating|Manual", "", bHideOff, m_Name);   // No RF-level - Battery level visible
+						SendSelectorSwitch(crcId, ChildID, selector, acName, Image, bDropdown, "Off|Auto|Manual", "", bHideOff, m_Name);   // No RF-level - Battery level visible
 						
 						SendFanSensor(crcId, batteryLevel, fan_speed, acName);
 						//
