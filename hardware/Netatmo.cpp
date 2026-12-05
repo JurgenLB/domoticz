@@ -4508,7 +4508,8 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						bHideOff = false;
 						std::string selector;
 						crcId = crcId + 10;
-						m_LightDeviceID[crcId] = module_id;
+						m_DeviceModuleID[crcId] = module_id;            // mac-adres
+						m_LightDeviceID[crcId] = acName;
 						if (fan_mode == "off")
 						{
 							nValue = 0;
