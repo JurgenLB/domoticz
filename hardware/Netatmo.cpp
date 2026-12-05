@@ -4470,7 +4470,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						SendSelectorSwitch(crcId, ChildID, Selector, acName, Image, bDropdown, "Off|Low Speed|Medium Speed|High Speed", "", bHideOff, m_Name);   // No RF-level - Battery level visible
 
 						ChildID = 0;
-						Image = 3;
+						Image = 23; // 3 Harddisk
 						bDropdown = true;
 						bHideOff = false;
 						std::string selector;
