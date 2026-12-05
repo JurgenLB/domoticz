@@ -1126,12 +1126,13 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 	std::string Device_bridge = m_DeviceBridge[module_id];
 	std::string roomNetatmoID = m_RoomIDs[module_id];
 	std::string Home_id = m_DeviceHomeID[roomNetatmoID];      // Home_ID
-	Debug(DEBUG_HARDWARE, "SetProgramState - Device MAC %s - Type %s Bridge %s State: %d", module_id.c_str(), type_module.c_str(), Device_bridge.c_str(), newState);
+	Debug(DEBUG_HARDWARE, "SetProgramState - Device %08X (%d) MAC %s - Type %s Bridge %s State: %d", uid, uid, module_id.c_str(), type_module.c_str(), Device_bridge.c_str(), newState);
 
 	//Log(LOG_STATUS, "SetProgramState - Device MAC %s - Type %s State: %d", module_id.c_str(), type_module.c_str(), newState);
 
 	if (!m_thermostatModuleID[uid].empty())
 	{
+		Debug(DEBUG_HARDWARE, "m_thermostatModuleID");
 		std::string thermState;
 		// home / manual / away / frostguard mode / off
 		switch (newState)
@@ -1200,6 +1201,7 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 
 	if(!m_PowerDeviceID[uid].empty())
 	{
+		Debug(DEBUG_HARDWARE, "m_PowerDeviceID");
 		// Home+control  {NLG,    OTH, BNS, NBG,              BNMH, NLF, NLP, NLPO, NLM, NTE, NVE, OTM}
 		// Home+security {NACamera, NOC, NDB, NSD, NCO, BNCX, BNMH, NPC}
 		//Debug(DEBUG_HARDWARE, "Set Program State MAC = %s - %d", module_id.c_str(), newState);
@@ -1475,6 +1477,7 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 
 	if(!m_LightDeviceID[uid].empty())
 	{
+		Debug(DEBUG_HARDWARE, "m_LightDeviceID");
 		std::string _data;
 		_state = newState;
 
@@ -3962,7 +3965,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						Seperated_selector = true;
 					}
 
-					if ((!Seperated_selector) && ((type == "NTE") || (type == "NVE") || (type == "OTM") || (type == "NATherm1") || (type == "NRV") || (type == "NAC")))
+					if ((!Seperated_selector) && ((type == "NTE") || (type == "NVE") || (type == "OTM") || (type == "NATherm1") || (type == "NRV")))
 					{
 						int ChildID = 17;
 						const uint8_t Unit = 7;
@@ -4420,7 +4423,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						t_R << room_temp;
 						t_R >> Temp;
 
-						if (!room_setpoint.empty())
+						if (!room_mode.empty())
 						{
 							Debug(DEBUG_HARDWARE, "Airco Sensor Switch %s", moduleName.c_str());
 							SendThermostatSensor(crcId, (uint8_t)((crcId & 0x00FF0000) >> 16), (crcId & 0XFF00) >> 8, crcId & 0XFF, Unit, batteryLevel, SP_temp, Temp, acName);
