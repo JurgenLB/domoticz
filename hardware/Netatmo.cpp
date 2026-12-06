@@ -4441,7 +4441,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						std::string index_homeid = m_ThermostatName[home_id];
 						std::string home_mode = m_Room_mode[home_id];
 
-						float SP_temp;
+						float SP_temp = 16;
 						if (!room_setpoint.empty())
 						{
 							SP_temp = std::stof(room_setpoint);
@@ -4531,7 +4531,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						}
 						SendSelectorSwitch(crcId, ChildID, selector, acName, Image, bDropdown, "Off|Auto|Manual", "", bHideOff, m_Name);   // No RF-level - Battery level visible
 						
-						SendFanSensor(crcId, batteryLevel, fan_speed, acName);
+						//SendFanSensor(crcId, batteryLevel, fan_speed, acName);
 						//
 					}
 					if (type == "NLE")
