@@ -1014,18 +1014,24 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 		//Debug(DEBUG_HARDWARE, "Selector Airco mode %08X %s Home %s Type %s macID %s mode %s %d", uid, roomNetatmoID.c_str(), Home_id.c_str(), Type.c_str(), macID.c_str(), mode.c_str(), selectorLevel);
 
 		Json::Value json_data;
-		//json_data {"body":{"home":{"id":
-		json_data["home"]["id"] = Home_id;
-		json_data["home"]["modules"][0]["id"] = macID;
-		json_data["home"]["rooms"][0][setpoint_prefix + "mode"] = s_mode;
-		//json_data["home"]["temperature_control_mode"] = mode;
-		//json_data["home"]["modules"][0]["fan_mode"] = mode;
-		//json_data["home"]["modules"][0]["cooling_setpoint_temperature"] = temp;
-		_data = json_data.toStyledString();
+		if (mode == "off")
+			home_data = "home_id=" + Home_id + "&schedule_id=" + schedule_id;
+		else
+		{
+			//json_data {"body":{"home":{"id":
+			json_data["home"]["id"] = Home_id;
+			json_data["home"]["modules"][0]["id"] = macID;
+			json_data["home"]["rooms"][0]["id"] = roomNetatmoID;
+			json_data["home"]["rooms"][0][setpoint_prefix + "mode"] = s_mode;
+			//json_data["home"]["temperature_control_mode"] = mode;
+			//json_data["home"]["modules"][0]["fan_mode"] = mode;
+			//json_data["home"]["modules"][0]["cooling_setpoint_temperature"] = temp;
+			_data = json_data.toStyledString();
 
-		home_data = "&";
+			home_data = "&";
 
-		Get_Response_API(NETYPE_SETSTATE, sResult, home_data, bRet, root, _data);
+			Get_Response_API(NETYPE_SETSTATE, sResult, home_data, bRet, root, _data);
+		}
 		if (!bRet)
 		{
 			Log(LOG_ERROR, "Netatmo: Error setting Schedule on Device !");
@@ -4477,7 +4483,10 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						int fan_sensor = 0;
 						//Fan is preset with 3 speeds
 						if (control_mode == "heating")
+						{
+							fan_sensor = 0;
 							Selector = "0";
+						}
 						else if (fan_speed == "1")
 						{
 							fan_sensor = 1;
@@ -4494,7 +4503,10 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 							Selector = "30";
 						}
 						else if (fan_speed == "auto")
+						{
+							fan_sensor = 4;
 							Selector = "40";
+						}
 						else
 							Log(LOG_ERROR, "NetatmoSelector: Error speed not available!");
 						// only send the status from the FAN
