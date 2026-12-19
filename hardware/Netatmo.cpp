@@ -153,6 +153,7 @@ void CNetatmo::Init()
 	m_Room.clear();
 	m_Room_mode.clear();
 	m_Room_setpoint.clear();
+	m_Room_Hum.clear();
 	m_Room_Temp.clear();
 	m_ModuleNames.clear();
 	m_ThermostatName.clear();
@@ -4600,25 +4601,25 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						std::string bName = moduleName + " - Fan";
 						int ChildID = 0;
 						int Image = 7;
-						
+						int fan_sensor = 0;
 						bool bDropdown = true;
 						bool bHideOff = true;
 						std::string Selector;
 						//SendGeneralSwitch(crcId, ChildID, batteryLevel, 1, fan_speed, bName, m_Name, mrf_status);
 						//Fan is preset with 2 speeds
-						if (fan_speed == 0)
+						if (fan_speed == "0")
 						{
 							nValue = 0;
 							fan_sensor = 0;
 							Selector = "0";
 						}
-						else if (fan_speed == 1)
+						else if (fan_speed == "1")
 						{
 							nValue = 10;
 							fan_sensor = 1;
 							Selector = "10";
 						}
-						else if (fan_speed == 2)
+						else if (fan_speed == "2")
 						{
 							nValue = 20;
 							fan_sensor = 2;
