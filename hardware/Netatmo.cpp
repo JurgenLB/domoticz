@@ -1223,7 +1223,7 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 		{
 			size_t parsedChars = 0;
 			const float parsed = std::stof(s_temp, &parsedChars);
-			const bool hasTrailingJunk = room_setpoint.find_first_not_of(" \t\n\r\f\v", parsedChars) != std::string::npos;
+			const bool hasTrailingJunk = s_temp.find_first_not_of(" \t\n\r\f\v", parsedChars) != std::string::npos;
 			if (!hasTrailingJunk && std::isfinite(parsed))
 			{
 				temp = parsed;
