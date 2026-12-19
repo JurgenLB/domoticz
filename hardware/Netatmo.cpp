@@ -1054,15 +1054,15 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 		std::string setpoint_prefix = mode + "_setpoint_";
 		//Debug(DEBUG_HARDWARE, "Selector Airco mode %08X %s Home %s Type %s macID %s mode %s %d", uid, roomNetatmoID.c_str(), Home_id.c_str(), Type.c_str(), macID.c_str(), mode.c_str(), selectorLevel);
 
-		Json::Value json_data;
+		Json::Value json_data_;
 		//json_data {"body":{"home":{"id":
-		json_data["home"]["id"] = Home_id;
-		json_data["home"]["modules"][0]["id"] = macID;
-		json_data["home"]["rooms"][0][setpoint_prefix + "mode"] = s_mode;
-		//json_data["home"]["temperature_control_mode"] = mode;
-		//json_data["home"]["modules"][0]["fan_mode"] = mode;
-		//json_data["home"]["modules"][0]["cooling_setpoint_temperature"] = temp;
-		_data = json_data.toStyledString();
+		json_data_["home"]["id"] = Home_id;
+		json_data_["home"]["modules"][0]["id"] = macID;
+		json_data_["home"]["rooms"][0][setpoint_prefix + "mode"] = s_mode;
+		//json_data_["home"]["temperature_control_mode"] = mode;
+		//json_data_["home"]["modules"][0]["fan_mode"] = mode;
+		//json_data_["home"]["modules"][0]["cooling_setpoint_temperature"] = temp;
+		_data = json_data_.toStyledString();
 
 		home_data = "&";
 
@@ -1215,6 +1215,7 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 	std::string Device_bridge = m_DeviceBridge[module_id];
 	std::string roomNetatmoID = m_RoomIDs[module_id];
 	std::string Home_id = m_DeviceHomeID[roomNetatmoID];      // Home_ID
+	float temp = m_Room_Temp[roomNetatmoID];
 	Debug(DEBUG_HARDWARE, "SetProgramState - Device %08X (%d) MAC %s - Type %s Bridge %s State: %d", uid, uid, module_id.c_str(), type_module.c_str(), Device_bridge.c_str(), newState);
 
 	//Log(LOG_STATUS, "SetProgramState - Device MAC %s - Type %s State: %d", module_id.c_str(), type_module.c_str(), newState);
@@ -3585,11 +3586,6 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 
 				std::string vertical_fan_swing_mode = "0";
 				std::string horizontal_fan_swing_mode = "0";
-				std::string fan_setpoint_from = "0";
-				std::string fan_mode = "0";
-
-				std::time_t fan_end_time = 0;
-				std::string vertical_fan_swing_mode = "0";
 				std::string fan_setpoint_from = "0";
 				std::string fan_mode = "0";
 
