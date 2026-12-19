@@ -2059,7 +2059,6 @@ bool CNetatmo::SetSchedule(int uId, int selected)
 std::string CNetatmo::MakeRequestURL(const m_eNetatmoType NType, std::string data)
 {
 	std::string URI = m_netatmo_api_uri;
-	std::string URl = "https://app.netatmo.com/";
 
 	switch (NType)
 	{
@@ -2155,11 +2154,8 @@ std::string CNetatmo::MakeRequestURL(const m_eNetatmoType NType, std::string dat
 		//"https://api.netatmo.com/api/getpublicdata?";
 		break;
 	case NETYPE_API_SYNC:
-	{
-		URI = URl;
 		URI += "syncapi/v1/setstate?";
 		break;
-	}
 	default:
 		return "";
 	}
