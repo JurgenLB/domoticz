@@ -1215,7 +1215,25 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 	std::string Device_bridge = m_DeviceBridge[module_id];
 	std::string roomNetatmoID = m_RoomIDs[module_id];
 	std::string Home_id = m_DeviceHomeID[roomNetatmoID];      // Home_ID
-	float temp = m_Room_Temp[roomNetatmoID];
+	std::string s_temp = m_Room_Temp[roomNetatmoID];
+	float temp;
+	if (s_temp.empty())
+	{
+		try
+		{
+			size_t parsedChars = 0;
+			const float parsed = std::stof(s_temp, &parsedChars);
+			const bool hasTrailingJunk = room_setpoint.find_first_not_of(" \t\n\r\f\v", parsedChars) != std::string::npos;
+			if (!hasTrailingJunk && std::isfinite(parsed))
+			{
+				temp = parsed;
+			}
+		}
+		catch (const std::exception&)
+		{
+			Log(LOG_ERROR, "NetatmoThermostat: Error setpoint");
+		}
+	}
 	Debug(DEBUG_HARDWARE, "SetProgramState - Device %08X (%d) MAC %s - Type %s Bridge %s State: %d", uid, uid, module_id.c_str(), type_module.c_str(), Device_bridge.c_str(), newState);
 
 	//Log(LOG_STATUS, "SetProgramState - Device MAC %s - Type %s State: %d", module_id.c_str(), type_module.c_str(), newState);
