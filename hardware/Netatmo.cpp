@@ -995,10 +995,18 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 		std::string Home_id = m_DeviceHomeID[roomNetatmoID];      // Home_ID
 		std::string schedule_Id = m_ScheduleID_s[Home_id][selectorLevel];
 		std::map<int, std::string> Schedule_ID = m_ScheduleID_s[Home_id];
+		// heating - cooling - auto
+		// control_mode gets updated every NETAMO_POLL_INTERVALL
+		std::string control_mode = m_Module_category[Home_id];
 		std::string schedule_id;
 		std::string Schedule_name;
 		std::string i_name;
-		std::string setpoint_prefix = mode + "_setpoint_";
+		std::string setpoint_prefix;
+		if ((control_mode == "auto") || (control_mode == "cooling"))
+			setpoint_prefix = control_mode + "_setpoint_";
+		else
+			setpoint_prefix = "therm_setpoint_";
+		// cooling_setpoint_
 		std::string s_temp = m_Room_Temp[roomNetatmoID];
 		float temp;
 		if (s_temp.empty())
@@ -1034,7 +1042,7 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 				json_data["home"]["rooms"][0]["id"] = roomNetatmoID;
 				json_data["home"]["rooms"][0][setpoint_prefix + "mode"] = "manual";
 				json_data["home"]["rooms"][0][setpoint_prefix + "temperature"] = temp;
-				//json_data["home"]["rooms"][0][setpoint_prefix + "end_time"] = time;
+				//json_data["home"]["rooms"][0][setpoint_prefix + "end_time"] = static_cast<Json::Int64>(end_time);
 				break;
 			case 20:
 				json_data["home"]["rooms"][0]["id"] = roomNetatmoID;
@@ -1811,12 +1819,19 @@ void CNetatmo::SetSetpoint(unsigned long ID, const float temp)
 	bool ret = false;
 	bool bRet = false;              //Parsing status
 
-	if ((Type == "NTE") || (Type == "NVE") || (Type == "OTM"))
+	if (Type == "NAC")
 	{
-			//Thermolink Thermostat - NTDC
-			//The OTM is a heating (modulating) thermostat and takes a therm_setpoint; NTE/NVE take a cooling_setpoint.
-			//setroomthermpoint is only for ThermRelay devices (NATherm1/NRV), so the OTM must go through setstate here.
-			std::string setpoint_prefix = (Type == "OTM") ? "therm_setpoint_" : "cooling_setpoint_";
+			// NAC is a cooling device.
+			// heating - cooling - auto
+			// control_mode gets updated every NETAMO_POLL_INTERVALL
+			std::string setpoint_prefix;
+			if ((control_mode == "auto") || (control_mode == "cooling"))
+				setpoint_prefix = control_mode + "_setpoint_";
+			else
+			{
+				Debug(DEBUG_HARDWARE, "Controller not in Auto or Cooling mode");
+				return;
+			}
 			Json::Value json_data;
 			//json_data {"body":{"home":{"id":
 			json_data["home"]["id"] = Home_id;
@@ -1827,8 +1842,7 @@ void CNetatmo::SetSetpoint(unsigned long ID, const float temp)
 			home_data = "&";
 			//
 			_data = json_data.toStyledString();
-			Debug(DEBUG_HARDWARE, "setsetpoint uId %s Home %s Room %s - %s mode %s %s set %s temp %f ", id.c_str(), Home_id.c_str(), roomName.c_str(), roomNetatmoID.c_str(), Mode_room.c_str(), mode.c_str(), Mode.c_str(), tempDest);
-
+			Debug(DEBUG_HARDWARE, "setsetpoint NAC uId %s Home %s Room %s - %s mode %s %s set %s temp %f ", id.c_str(), Home_id.c_str(), roomName.c_str(), roomNetatmoID.c_str(), Mode_room.c_str(), mode.c_str(), Mode.c_str(), tempDest);
 			Get_Response_API(NETYPE_SETSTATE, sResult, home_data, bRet, root, _data);
 	}
 	else
