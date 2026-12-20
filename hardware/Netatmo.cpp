@@ -4739,7 +4739,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 							Selector = "40";
 						}
 						else
-							Log(LOG_ERROR, "NetatmoSelector: Error speed not available!");
+							Log(LOG_ERROR, "NetatmoSelector: Error speed not available! %s", fan_speed.c_str());
 						//fan_sensor = stoi(fan_speed);
 						// only send the status from the FAN
 						SendFanSensor(crcId, batteryLevel, fan_sensor, acName);
@@ -4756,11 +4756,11 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						else if (control_mode == "auto")
 							mode = "20";
 						else
-							Log(LOG_ERROR, "NetatmoSelector: Error mode not available!");
+							Log(LOG_ERROR, "NetatmoSelector: Error mode not available! %s", control_mode.c_str());
 						//UpdateValueInt(0, ID.c_str(), 0, pTypeGeneralSwitch, sSwitchTypeSelector, mrf_status, batteryLevel, nValue, sValue.c_str(), acName, bUseOnOffAction, m_Name);
 						//m_LightDeviceID[crcId] = moduleName + " - Mode";
-						SendSelectorSwitch(crcId, 18, mode, moduleName + " - Mode", Image, bDropdown, "Off|cooling|auto", "", bHideOff, m_Name);   // No RF-level - Battery level visible
-						//SendSelectorSwitch(crcId, 0, selector, acName, Image, bDropdown, "Off|Auto|Manual", "", bHideOff, m_Name);   // No RF-level - Battery level visible
+						SendSelectorSwitch(crcId, 18, mode, moduleName + " - Mode", Image, bDropdown, "Off|Cooling|auto", "", bHideOff, m_Name);   // No RF-level - Battery level visible
+						//SendSelectorSwitch(crcId, 0, mode, acName, Image, bDropdown, "Off|Manual|Auto", "", bHideOff, m_Name);   // No RF-level - Battery level visible
 						
 						//m_PowerDeviceID[crcId] FAN
 						//m_LightDeviceID[crcId] STATUS - Mode
