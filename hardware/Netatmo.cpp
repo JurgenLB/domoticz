@@ -989,7 +989,7 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 		std::string mode;
 		int uid = xcmd->id;       //switch ID
 		int selectorLevel = xcmd->level;
-		module_id = m_DeviceModuleID[uid];
+		std::string module_id = m_DeviceModuleID[uid];
 		Type = m_Device_types[macID];
 		std::string roomNetatmoID = m_RoomIDs[module_id];
 		std::string Home_id = m_DeviceHomeID[roomNetatmoID];      // Home_ID
