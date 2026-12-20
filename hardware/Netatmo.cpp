@@ -1042,7 +1042,7 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 				break;
 			case 10:
 				json_data["home"]["rooms"][0]["id"] = roomNetatmoID;
-				json_data["home"]["rooms"][0][setpoint_prefix + "mode"] = "cooling";
+				json_data["home"]["rooms"][0][setpoint_prefix + "mode"] = "manual";
 				json_data["home"]["rooms"][0][setpoint_prefix + "temperature"] = temp;
 				//json_data["home"]["rooms"][0][setpoint_prefix + "end_time"] = static_cast<Json::Int64>(end_time);
 				break;
@@ -1444,27 +1444,27 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 			case 0:
 				State = false;
 				json_data["home"]["modules"][0]["fan_mode"] = "home";
-				//json_data["home"]["modules"][0]["fan_speed"] = 0;        //The Fan is off
+				//json_data["home"]["modules"][0]["fan_speed"] = 0;
 				break;
 			case 10:
 				State = true;
-				//json_data["home"]["modules"][0]["fan_mode"] = "manual";
-				json_data["home"]["modules"][0]["fan_speed"] = "low";        //The Fan is set to speedselection 1
+				json_data["home"]["modules"][0]["fan_mode"] = "manual";
+				json_data["home"]["modules"][0]["fan_speed"] = 1;        //The Fan is set to speedselection 1
 				break;
 			case 20:
 				State = true;
 				//json_data["home"]["modules"][0]["fan_mode"] = "manual";
-				json_data["home"]["modules"][0]["fan_speed"] = "medium";        //The Fan is set to speedselection 2
+				json_data["home"]["modules"][0]["fan_speed"] = 2;        //The Fan is set to speedselection 2
 				break;
 			case 30:
 				State = true;
 				//json_data["home"]["modules"][0]["fan_mode"] = "manual";
-				json_data["home"]["modules"][0]["fan_speed"] = "high";        //The Fan is set to speedselection 3
+				json_data["home"]["modules"][0]["fan_speed"] = 3;        //The Fan is set to speedselection 3
 				break;
 			case 40:
 				State = true;
 				json_data["home"]["modules"][0]["fan_mode"] = "auto";
-				//json_data["home"]["modules"][0]["fan_speed"] = 4;
+				//json_data["home"]["modules"][0]["fan_speed"] = 0;
 				break;
 			default:
 				Log(LOG_ERROR, "Netatmo: Invalid NAC Device state!");
