@@ -989,15 +989,35 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 		std::string mode;
 		int uid = xcmd->id;       //switch ID
 		int selectorLevel = xcmd->level;
-		macID = m_DeviceModuleID[uid];
+		module_id = m_DeviceModuleID[uid];
 		Type = m_Device_types[macID];
-		std::string roomNetatmoID = m_RoomIDs[macID];
+		std::string roomNetatmoID = m_RoomIDs[module_id];
 		std::string Home_id = m_DeviceHomeID[roomNetatmoID];      // Home_ID
 		std::string schedule_Id = m_ScheduleID_s[Home_id][selectorLevel];
 		std::map<int, std::string> Schedule_ID = m_ScheduleID_s[Home_id];
 		std::string schedule_id;
 		std::string Schedule_name;
 		std::string i_name;
+		std::string setpoint_prefix = mode + "_setpoint_";
+		std::string s_temp = m_Room_Temp[roomNetatmoID];
+		float temp;
+		if (s_temp.empty())
+		{
+			try
+			{
+				size_t parsedChars = 0;
+				const float parsed = std::stof(s_temp, &parsedChars);
+				const bool hasTrailingJunk = s_temp.find_first_not_of(" \t\n\r\f\v", parsedChars) != std::string::npos;
+				if (!hasTrailingJunk && std::isfinite(parsed))
+				{
+					temp = parsed;
+				}
+			}
+			catch (const std::exception&)
+			{
+				Log(LOG_ERROR, "NetatmoThermostat: Error setpoint");
+			}
+		}
 		Json::Value json_data;
 		//json_data {"body":{"home":{"id":
 		json_data["home"]["id"] = Home_id;
@@ -1007,17 +1027,18 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 		{
 			case 0:
 				json_data["home"]["rooms"][0]["id"] = roomNetatmoID;
-				json_data["home"]["rooms"][0]["cooling_setpoint_mode"] = "off";
+				//json_data["home"]["rooms"][0]["cooling_setpoint_mode"] = "off";
+				json_data["home"]["rooms"][0][setpoint_prefix + "mode"] = "off";
 				break;
 			case 10:
 				json_data["home"]["rooms"][0]["id"] = roomNetatmoID;
-				json_data["home"]["rooms"][0]["cooling_setpoint_mode"] = "manual";
-				json_data["home"]["rooms"][0]["cooling_setpoint_temperature"] = temp;
-				//json_data["home"]["rooms"][0]["cooling_setpoint_mode"] = time;
+				json_data["home"]["rooms"][0][setpoint_prefix + "mode"] = "manual";
+				json_data["home"]["rooms"][0][setpoint_prefix + "temperature"] = temp;
+				//json_data["home"]["rooms"][0][setpoint_prefix + "end_time"] = time;
 				break;
 			case 20:
 				json_data["home"]["rooms"][0]["id"] = roomNetatmoID;
-				json_data["home"]["rooms"][0]["cooling_setpoint_mode"] = "auto";
+				json_data["home"]["rooms"][0][setpoint_prefix + "mode"] = "home";
 				break;
 			default:
 				Log(LOG_ERROR, "Netatmo: Invalid Airco Device Mode!!");
@@ -1039,7 +1060,7 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 			Schedule_name = m_Schedule_Names[schedule_id];
 		}
 
-		Debug(DEBUG_HARDWARE, "Data schedule %d %s %s %s", selectorLevel, Schedule_name.c_str(), schedule_id.c_str(), i_name.c_str());
+		Debug(DEBUG_HARDWARE, "Data NAC Device %d %s %s %s", selectorLevel, Schedule_name.c_str(), schedule_id.c_str(), i_name.c_str());
 		// For activating a NAC-device we must change the Home to cooling or auto.
 		_data = json_data.toStyledString();
 
@@ -1047,14 +1068,14 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 		Get_Response_API(NETYPE_SETSTATE, sResult, home_data, bRet, root, _data);
 
 		//_data = "{\"home\":{\"id\":\"" + Home_id + "\",\"rooms\":[{\"id\":\"" + module_id + "\",\"cooling_setpoint_mode\":\"" + "home" + "\"}]}}" ;
-		std::string setpoint_prefix = mode + "_setpoint_";
+
 		//Debug(DEBUG_HARDWARE, "Selector Airco mode %08X %s Home %s Type %s macID %s mode %s %d", uid, roomNetatmoID.c_str(), Home_id.c_str(), Type.c_str(), macID.c_str(), mode.c_str(), selectorLevel);
 
 		Json::Value json_data_;
 		//json_data {"body":{"home":{"id":
-		json_data_["home"]["id"] = Home_id;
-		json_data_["home"]["modules"][0]["id"] = macID;
-		json_data_["home"]["rooms"][0][setpoint_prefix + "mode"] = s_mode;
+		//json_data_["home"]["id"] = Home_id;
+		//json_data_["home"]["modules"][0]["id"] = macID;
+		//json_data_["home"]["rooms"][0][setpoint_prefix + "mode"] = s_mode;
 		//json_data_["home"]["temperature_control_mode"] = mode;
 		//json_data_["home"]["modules"][0]["fan_mode"] = mode;
 		//json_data_["home"]["modules"][0]["cooling_setpoint_temperature"] = temp;
