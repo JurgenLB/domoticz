@@ -1038,17 +1038,17 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 			case 0:
 				json_data["home"]["rooms"][0]["id"] = roomNetatmoID;
 				//json_data["home"]["rooms"][0]["cooling_setpoint_mode"] = "off";
-				json_data["home"]["rooms"][0][setpoint_prefix + "mode"] = "off";
+				json_data["home"]["rooms"][0][setpoint_prefix + "mode"] = "home";
 				break;
 			case 10:
 				json_data["home"]["rooms"][0]["id"] = roomNetatmoID;
-				json_data["home"]["rooms"][0][setpoint_prefix + "mode"] = "manual";
+				json_data["home"]["rooms"][0][setpoint_prefix + "mode"] = "cooling";
 				json_data["home"]["rooms"][0][setpoint_prefix + "temperature"] = temp;
 				//json_data["home"]["rooms"][0][setpoint_prefix + "end_time"] = static_cast<Json::Int64>(end_time);
 				break;
 			case 20:
 				json_data["home"]["rooms"][0]["id"] = roomNetatmoID;
-				json_data["home"]["rooms"][0][setpoint_prefix + "mode"] = "home";
+				json_data["home"]["rooms"][0][setpoint_prefix + "mode"] = "auto";
 				break;
 			default:
 				Log(LOG_ERROR, "Netatmo: Invalid Airco Device Mode!!");
@@ -1464,7 +1464,7 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 			case 40:
 				State = true;
 				json_data["home"]["modules"][0]["fan_mode"] = "auto";
-				//json_data["home"]["modules"][0]["fan_speed"] = 0;
+				json_data["home"]["modules"][0]["fan_speed"] = 4;
 				break;
 			default:
 				Log(LOG_ERROR, "Netatmo: Invalid NAC Device state!");
