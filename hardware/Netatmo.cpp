@@ -1005,8 +1005,9 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 		if ((control_mode == "auto") || (control_mode == "cooling"))
 			setpoint_prefix = control_mode + "_setpoint_";
 		else
-			setpoint_prefix = "therm_setpoint_";
-		// cooling_setpoint_
+			setpoint_prefix = "cooling_setpoint_";
+		// setpoint_prefix = "therm_setpoint_";
+		// setpoint_prefix = "cooling_setpoint_";
 		std::string s_temp = m_Room_Temp[roomNetatmoID];
 		float temp;
 		if (s_temp.empty())
@@ -1026,6 +1027,7 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 				Log(LOG_ERROR, "NetatmoThermostat: Error setpoint");
 			}
 		}
+		Debug(DEBUG_HARDWARE, "Room temp %s value %f", s_temp.c_str(), temp);
 		Json::Value json_data;
 		//json_data {"body":{"home":{"id":
 		json_data["home"]["id"] = Home_id;
@@ -1056,7 +1058,7 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 		{
 			if (key.find(mode) != std::string::npos)
 			{
-				Debug(DEBUG_HARDWARE, "Data key %s value %s", key.c_str(), value.c_str());
+				//Debug(DEBUG_HARDWARE, "Data key %s value %s", key.c_str(), value.c_str());
 				schedule_id = value;
 				Schedule_name = m_Schedule_Names[schedule_id];
 			}
