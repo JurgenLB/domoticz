@@ -4733,8 +4733,9 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 							fan_sensor = 3;
 							Selector = "30";
 						}
-						else if (fan_speed == "auto")
+						else if (fan_speed == "0")
 						{
+							// Auto modus
 							fan_sensor = 4;
 							Selector = "40";
 						}
