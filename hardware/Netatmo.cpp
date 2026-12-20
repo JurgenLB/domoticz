@@ -998,24 +998,29 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 		std::string schedule_id;
 		std::string Schedule_name;
 		std::string i_name;
-		std::string s_mode;
+		Json::Value json_data;
+		//json_data {"body":{"home":{"id":
+		json_data["home"]["id"] = Home_id;
+		json_data["home"]["modules"][0]["id"] = module_id;
 		// home / manual / away / frostguard mode / off
 		switch (selectorLevel)
 		{
 			case 0:
-				mode = "off";
-				s_mode = "off";
+				json_data["home"]["rooms"][0]["id"] = roomNetatmoID;
+				json_data["home"]["rooms"][0]["cooling_setpoint_mode"] = "off";
 				break;
 			case 10:
-				mode = "cooling";
-				s_mode = "cooling";
+				json_data["home"]["rooms"][0]["id"] = roomNetatmoID;
+				json_data["home"]["rooms"][0]["cooling_setpoint_mode"] = "manual";
+				json_data["home"]["rooms"][0]["cooling_setpoint_temperature"] = temp;
+				//json_data["home"]["rooms"][0]["cooling_setpoint_mode"] = time;
 				break;
 			case 20:
-				mode = "auto";
-				s_mode = "home";
+				json_data["home"]["rooms"][0]["id"] = roomNetatmoID;
+				json_data["home"]["rooms"][0]["cooling_setpoint_mode"] = "auto";
 				break;
 			default:
-				Log(LOG_ERROR, "Netatmo: Invalid Airco Device state!");
+				Log(LOG_ERROR, "Netatmo: Invalid Airco Device Mode!!");
 				return false;
 		}
 		for (const auto& [key, value] : m_Schedule_Names)
@@ -1036,19 +1041,10 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 
 		Debug(DEBUG_HARDWARE, "Data schedule %d %s %s %s", selectorLevel, Schedule_name.c_str(), schedule_id.c_str(), i_name.c_str());
 		// For activating a NAC-device we must change the Home to cooling or auto.
-		Json::Value json_data;
-		//json_data {"body":{"home":{"id":
-		json_data["home"]["id"] = Home_id;
-		json_data["home"]["rooms"][0]["id"] = roomNetatmoID;
-		json_data["home"]["rooms"][0]["cooling_setpoint_mode"] = s_mode;
-		//json_data["home"]["temperature_control_mode"] = mode;
-		//json_data["home"]["modules"][0]["id"] = macID;
-		//json_data["home"]["modules"][0]["fan_mode"] = mode;
-		//json_data["home"]["modules"][0]["cooling_setpoint_temperature"] = temp;
 		_data = json_data.toStyledString();
 
 		std::string home_data = "&";
-		Get_Response_API(NETYPE_API_SYNC, sResult, home_data, bRet, root, _data);
+		Get_Response_API(NETYPE_SETSTATE, sResult, home_data, bRet, root, _data);
 
 		//_data = "{\"home\":{\"id\":\"" + Home_id + "\",\"rooms\":[{\"id\":\"" + module_id + "\",\"cooling_setpoint_mode\":\"" + "home" + "\"}]}}" ;
 		std::string setpoint_prefix = mode + "_setpoint_";
@@ -1416,8 +1412,8 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 			{
 			case 0:
 				State = false;
-				json_data["home"]["modules"][0]["fan_mode"] = "off";
-				//json_data["home"]["modules"][0]["fan_speed"] = 0;        //The Fan is off
+				//json_data["home"]["modules"][0]["fan_mode"] = "home";
+				json_data["home"]["modules"][0]["fan_speed"] = 0;        //The Fan is off
 				break;
 			case 10:
 				State = true;
@@ -1437,7 +1433,7 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 			case 40:
 				State = true;
 				json_data["home"]["modules"][0]["fan_mode"] = "auto";
-				json_data["home"]["modules"][0]["fan_speed"] = 0;
+				//json_data["home"]["modules"][0]["fan_speed"] = 0;
 				break;
 			default:
 				Log(LOG_ERROR, "Netatmo: Invalid NAC Device state!");
@@ -1617,37 +1613,6 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 
 			_data = json_data.toStyledString();
 			//_data = "{\"home\":{\"id\":\"" + Home_id + "\",\"modules\":[{\"id\":\"" + module_id + "\",\"brightness\":\"" + _state + "\",\"bridge\":\"" + Device_bridge + "\"}]}}" ;
-		}
-		else if (type_module == "NAC")
-		{
-			Json::Value json_data;
-			//json_data {"body":{"home":{"id":
-			json_data["home"]["id"] = Home_id;
-			json_data["home"]["modules"][0]["id"] = module_id;
-
-			switch (newState)
-			{
-			case 0:
-				json_data["home"]["rooms"][0]["id"] = roomNetatmoID;
-				json_data["home"]["rooms"][0]["cooling_setpoint_mode"] = "off";
-				break;
-			case 10:
-				json_data["home"]["rooms"][0]["id"] = roomNetatmoID;
-				json_data["home"]["rooms"][0]["cooling_setpoint_mode"] = "manual";
-				json_data["home"]["rooms"][0]["cooling_setpoint_temperature"] = temp;
-				//json_data["home"]["rooms"][0]["cooling_setpoint_mode"] = time;
-				break;
-			case 20:
-				json_data["home"]["rooms"][0]["id"] = roomNetatmoID;
-				json_data["home"]["rooms"][0]["cooling_setpoint_mode"] = "auto";
-				break;
-			default:
-				Log(LOG_ERROR, "Netatmo: Invalid Airco Mode!");
-				return false;
-			}
-			std::string Home_name = m_PowerDeviceID[uid];
-
-			_data = json_data.toStyledString();
 		}
 		else
 		{
@@ -4756,7 +4721,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						else
 							Log(LOG_ERROR, "NetatmoSelector: Error mode not available!");
 						//UpdateValueInt(0, ID.c_str(), 0, pTypeGeneralSwitch, sSwitchTypeSelector, mrf_status, batteryLevel, nValue, sValue.c_str(), acName, bUseOnOffAction, m_Name);
-						m_LightDeviceID[crcId] = moduleName + " - Mode";
+						//m_LightDeviceID[crcId] = moduleName + " - Mode";
 						SendSelectorSwitch(crcId, 18, mode, moduleName + " - Mode", Image, bDropdown, "Off|cooling|auto", "", bHideOff, m_Name);   // No RF-level - Battery level visible
 						//SendSelectorSwitch(crcId, 0, selector, acName, Image, bDropdown, "Off|Auto|Manual", "", bHideOff, m_Name);   // No RF-level - Battery level visible
 						
