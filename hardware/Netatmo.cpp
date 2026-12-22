@@ -736,8 +736,7 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 		macID = m_thermostatModuleID[uid];
 		Type = m_Device_types[macID];
 
-		set_level = selectorLevel;
-		return SetDimmerState(uid, set_level);
+		return SetDimmerState(uid, selectorLevel);
 	}
 	//This is the selector switch for setting the thermostat schedule
 	// unitcode == 0x02 ### means schedule switch
