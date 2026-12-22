@@ -728,6 +728,14 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 	}
 	if ((int)(pCmd->LIGHTING2.unitcode) == 0)
 	{
+		// Recast raw data to get switch specific data
+		const _tGeneralSwitch* xcmd = reinterpret_cast<const _tGeneralSwitch*>(pdata);
+		std::string mode;
+		int uid = xcmd->id;       //switch ID
+		int selectorLevel = xcmd->level;
+		macID = m_thermostatModuleID[uid];
+		Type = m_Device_types[macID];
+
 		set_level = selectorLevel;
 		return SetDimmerState(uid, set_level);
 	}
@@ -2294,7 +2302,7 @@ void CNetatmo::GetHomesDataDetails()
 				//Debug(DEBUG_HARDWARE, "Get Home ID %s", homeID.c_str());
 
 				//*****************************************************************************//
-				//SaveJson2Disk(home, std::string("./jsoncreated/HomesData_" + m_Name + "-" + homeID + ".txt"));
+				SaveJson2Disk(home, std::string("./jsoncreated/HomesData_" + m_Name + "-" + homeID + ".txt"));
 				//*****************************************************************************//
 
 				std::stringstream stream_homeid;
@@ -2952,7 +2960,7 @@ bool CNetatmo::ParseStationData(const std::string& sResult, const bool bIsThermo
 				name = "UNKNOWN NAME";
 
 			//*****************************************************************************//
-			//SaveJson2Disk(device, std::string("./jsoncreated/" + name + ".txt"));
+			SaveJson2Disk(device, std::string("./jsoncreated/" + name + ".txt"));
 			//*****************************************************************************//
 
 			//get Home ID from Weatherstation
@@ -3414,7 +3422,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 		Json::Value mRoot = root["body"]["home"]["rooms"];
 
 		//*****************************************************************************//
-		//SaveJson2Disk(root, std::string("./jsoncreated/HomeStatus_" + m_Name + "_:_" + home_id + ".txt")); //Save HOMESTATUS
+		SaveJson2Disk(root, std::string("./jsoncreated/HomeStatus_" + m_Name + "_:_" + home_id + ".txt")); //Save HOMESTATUS
 		//*****************************************************************************//
 
 		for (auto room : mRoot)
@@ -3439,7 +3447,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 				std::string roomType = m_Types[roomNetatmoID];
 
 				//*****************************************************************************//
-				//SaveJson2Disk(room, std::string("./jsoncreated/room_") + roomName.c_str() + ".txt");
+				SaveJson2Disk(room, std::string("./jsoncreated/room_") + roomName.c_str() + ".txt");
 				//*****************************************************************************//
 
 				if (!room["room_id"].empty())
@@ -3638,7 +3646,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 				m_ScheduleHomes[crcId] = home_id;
 				m_Device_types[module_id] = type;
 				//*****************************************************************************//
-				//SaveJson2Disk(module, std::string("./jsoncreated/") + moduleName.c_str() + ".txt");
+				SaveJson2Disk(module, std::string("./jsoncreated/") + moduleName.c_str() + ".txt");
 				//*****************************************************************************//
 
 				nDevice.ID = crcId;
