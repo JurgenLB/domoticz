@@ -4767,7 +4767,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						//fan_sensor = stoi(fan_speed);
 						// only send the status from the FAN
 						SendFanSensor(crcId, batteryLevel, fan_sensor, acName);
-						SendTextSensor(crcId, 1, 255, control_mode.c_str(), batName);
+						SendTextSensor(crcId, 0, 255, fan_speed.c_str(), acName);
 						//
 						m_PowerDeviceID[crcId] = acName;
 						SendSelectorSwitch(crcId, NETATMO_PRESET_UNIT, Selector, moduleName + " - Fan", 7, bDropdown, "Off|Low Speed|Medium Speed|High Speed|Auto", "", bHideOff, m_Name);   // No RF-level - Battery level visible
@@ -4785,7 +4785,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						//m_LightDeviceID[crcId] = moduleName + " - Mode";
 						SendSelectorSwitch(crcId, 18, mode, moduleName + " - Mode", Image, bDropdown, "Off|Cooling|auto", "", bHideOff, m_Name);   // No RF-level - Battery level visible
 						//SendSelectorSwitch(crcId, 0, mode, acName, Image, bDropdown, "Off|Manual|Auto", "", bHideOff, m_Name);   // No RF-level - Battery level visible
-						
+						SendTextSensor(crcId, 1, 255, control_mode.c_str(), moduleName + " - Mode");
 						//m_PowerDeviceID[crcId] FAN
 						//m_LightDeviceID[crcId] STATUS - Mode
 
