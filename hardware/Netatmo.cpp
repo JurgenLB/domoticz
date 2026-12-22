@@ -726,6 +726,11 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 		Log(LOG_STATUS, "Packettype pTypeLighting2 ");
 		return true;
 	}
+	if ((int)(pCmd->LIGHTING2.unitcode) == 0)
+	{
+		set_level = selectorLevel;
+		return SetDimmerState(uid, set_level);
+	}
 	//This is the selector switch for setting the thermostat schedule
 	// unitcode == 0x02 ### means schedule switch
 	if ((int)(pCmd->LIGHTING2.unitcode) == 2)
@@ -777,6 +782,7 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 			{
 				case 0:
 					mode = "off";
+					Debug(DEBUG_HARDWARE, "Netatmo NAC speed 0 " );
 					break;
 				default:
 					Log(LOG_ERROR, "Netatmo: Invalid Speed state!");
@@ -833,7 +839,10 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 		std::string Type = m_Device_types[macID];
 
 		if (Type == "NAC")
+		{
+			Debug(DEBUG_HARDWARE, "Netatmo NAC unit 16" );
 			return false;
+		}
 		else
 		{
 			home_data = "home_id=" + Home_id + "&room_id=" + roomNetatmoID.c_str() + "&mode=" + mode + "&endtime=" + std::to_string(end_time) + "&";
@@ -1464,7 +1473,7 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 			case 40:
 				State = true;
 				json_data["home"]["modules"][0]["fan_mode"] = "auto";
-				//json_data["home"]["modules"][0]["fan_speed"] = 0;
+				json_data["home"]["modules"][0]["fan_speed"] = 0;
 				break;
 			default:
 				Log(LOG_ERROR, "Netatmo: Invalid NAC Device state!");
@@ -3879,21 +3888,26 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						bool bHideOff = false;
 						std::string status = module["floodlight"].asString();            // "off|on|auto"
 						std::string Selector;
+						int SwitchState = 0;
+						const uint8_t Level = 100;
 
 						if (status == "off")
 						{
 							nValue = 0;
 							Selector = "0";
+							SwitchState = 0;
 						}
 						else if (status == "on")
 						{
 							nValue = 10;
 							Selector = "10";
+							SwitchState = 1;
 						}
 						else if (status == "auto")
 						{
 							nValue = 20;
 							Selector = "20";
+							SwitchState = 1;
 						}
 
 						std::string setpoint_mode = module["monitoring"].asString();
@@ -3906,6 +3920,8 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 							//Debug(DEBUG_HARDWARE, "Floodlight uId %d", uId);
 						}
 						m_PowerDeviceID[crcId] = lName;
+						//The API does not give access to the Light Effect intensity
+						//SendGeneralSwitch(crcId, 0, batteryLevel, SwitchState, Level, moduleName + " - Dimmer", m_Name, mrf_status);
 						SendSelectorSwitch(crcId, NETATMO_PRESET_UNIT, Selector, lName, Image, bDropdown, "off|on|auto", "", bHideOff, m_Name);   // No RF-level - Battery level
 					}
 					// Sensors from new API
