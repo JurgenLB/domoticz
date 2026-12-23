@@ -5581,7 +5581,6 @@ namespace http
 						RFX_Type_Desc(std::stoi(sd[2]), 1),
 						RFX_Type_SubType_Desc(std::stoi(sd[2]), std::stoi(sd[3]))
 					);
-					_log.Debug(DEBUG_HARDWARE, "Get Devices List %s %s (%s)", sd[0], sd[1], root["result"][ii]["name_type"]);
 					//root["result"][ii]["Type"] = RFX_Type_Desc(std::stoi(sd[2]), 1);
 					//root["result"][ii]["SubType"] = RFX_Type_SubType_Desc(std::stoi(sd[2]), std::stoi(sd[3]));
 					ii++;
@@ -6275,7 +6274,7 @@ namespace http
 				if ((dType == pTypeTEMP) || (dType == pTypeTEMP_HUM) || (dType == pTypeTEMP_HUM_BARO))
 				{
 					//Allow old Temp or Temp+Hum or Temp+Hum+Baro devices to be replaced by new Temp or Temp+Hum or Temp+Hum+Baro
-					result = m_sql.safe_query("SELECT ID, Name, Type FROM DeviceStatus WHERE (Type=='%d') || (Type=='%d') || (Type=='%d') AND (ID!=%" PRIu64 ")", pTypeTEMP, pTypeTEMP_HUM, pTypeTEMP_HUM_BARO, idx);
+					result = m_sql.safe_query("SELECT ID, Name, Type FROM DeviceStatus WHERE ((Type=='%d') || (Type=='%d') || (Type=='%d') || (Type=='%d')) AND (ID!=%" PRIu64 ")", pTypeTEMP, pTypeTEMP_HUM, pTypeTEMP_HUM_BARO, pTypeThermostat6, idx);
 				}
 				else if (dType == pTypeRAIN)
 				{
