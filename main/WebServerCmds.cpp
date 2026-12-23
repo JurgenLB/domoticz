@@ -5581,7 +5581,7 @@ namespace http
 						RFX_Type_Desc(std::stoi(sd[2]), 1),
 						RFX_Type_SubType_Desc(std::stoi(sd[2]), std::stoi(sd[3]))
 					);
-					_log.Debug(DEBUG_HARDWARE, "Get Devices List %s %s (%s)", sd[0], sd[1], root["result"][ii]["name_type"].c_str());
+					_log.Debug(DEBUG_HARDWARE, "Get Devices List %s %s (%s)", sd[0], sd[1], root["result"][ii]["name_type"]);
 					//root["result"][ii]["Type"] = RFX_Type_Desc(std::stoi(sd[2]), 1);
 					//root["result"][ii]["SubType"] = RFX_Type_SubType_Desc(std::stoi(sd[2]), std::stoi(sd[3]));
 					ii++;
