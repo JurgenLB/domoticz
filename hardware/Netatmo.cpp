@@ -2155,6 +2155,12 @@ std::string CNetatmo::MakeRequestURL(const m_eNetatmoType NType, std::string dat
 		URI += "api/switchhomeschedule?";
 		//"https://api.netatmo.com/api/switchhomeschedule?";
 		break;
+	case NETYPE_OFFER_WEBRTC:
+		URI += "api/webrtc/offer?";
+		break;
+	case NETYPE_TERMINATE_WEBRTC:
+		URI += "api/webrtc/terminate?";
+		break;
 	case NETYPE_ADDWEBHOOK:        // OLD API - NEW is /webhooks/v1
 		URI += "api/addwebhook?";
 		//"https://api.netatmo.com/api/addwebhook?";
