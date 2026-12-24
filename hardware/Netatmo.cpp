@@ -1047,25 +1047,25 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 		Json::Value json_data;
 		//json_data {"body":{"home":{"id":
 		json_data["home"]["id"] = Home_id;
-		json_data["home"]["modules"][0]["id"] = module_id;
+		//json_data["home"]["modules"][0]["id"] = module_id;
 		// home / manual / away / frostguard mode / off
 		switch (selectorLevel)
 		{
 			case 0:
-				json_data["home"]["temperature_control_mode"] = "therm";
+				//json_data["home"]["temperature_control_mode"] = "heating";
 				json_data["home"]["rooms"][0]["id"] = roomNetatmoID;
 				//json_data["home"]["rooms"][0]["cooling_setpoint_mode"] = "off";
 				json_data["home"]["rooms"][0][setpoint_prefix + "mode"] = "home";
 				break;
 			case 10:
-				json_data["home"]["temperature_control_mode"] = "cooling";
+				//json_data["home"]["temperature_control_mode"] = "cooling";
 				json_data["home"]["rooms"][0]["id"] = roomNetatmoID;
 				json_data["home"]["rooms"][0][setpoint_prefix + "mode"] = "manual";
 				json_data["home"]["rooms"][0][setpoint_prefix + "temperature"] = temp;
 				//json_data["home"]["rooms"][0][setpoint_prefix + "end_time"] = static_cast<Json::Int64>(end_time);
 				break;
 			case 20:
-				json_data["home"]["temperature_control_mode"] = "auto";
+				//json_data["home"]["temperature_control_mode"] = "auto";
 				json_data["home"]["rooms"][0]["id"] = roomNetatmoID;
 				json_data["home"]["rooms"][0][setpoint_prefix + "mode"] = "auto";
 				break;
@@ -1077,7 +1077,7 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 		{
 			if (key.find(mode) != std::string::npos)
 			{
-				//Debug(DEBUG_HARDWARE, "Data key %s value %s", key.c_str(), value.c_str());
+				Debug(DEBUG_HARDWARE, "Data key %s value %s", key.c_str(), value.c_str());
 				schedule_id = value;
 				Schedule_name = m_Schedule_Names[schedule_id];
 			}
@@ -1093,8 +1093,11 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 		// For activating a NAC-device we must change the Home to cooling or auto.
 		_data = json_data.toStyledString();
 
-		std::string home_data = "&";
-		Get_Response_API(NETYPE_SETSTATE, sResult, home_data, bRet, root, _data);
+		// https://api.netatmo.com/api/switchhomeschedule?home_id=xxxxxxxxxxxxx&schedule_id=xxxxxxxxxxxxx
+		std::string home_data = "home_id=" + Home_id + "&schedule_id=" + schedule_Id;
+		Get_Response_API(NETYPE_SWITCHHOMESCHEDULE, sResult, home_data, bRet, root, _data);
+
+		//Get_Response_API(NETYPE_SETSTATE, sResult, home_data, bRet, root, _data);
 
 		//_data = "{\"home\":{\"id\":\"" + Home_id + "\",\"rooms\":[{\"id\":\"" + module_id + "\",\"cooling_setpoint_mode\":\"" + "home" + "\"}]}}" ;
 
