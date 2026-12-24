@@ -37,6 +37,10 @@ class CNetatmo : public CDomoticzHardwareBase
                 NETYPE_NEWHOMESCHEDULE,
                 NETYPE_SYNCHOMESCHEDULE,
                 NETYPE_SWITCHHOMESCHEDULE,
+
+                NETYPE_OFFER_WEBRTC,
+                NETYPE_TERMINATE_WEBRTC,
+
                 NETYPE_ADDWEBHOOK,                   //OLD API
                 NETYPE_DROPWEBHOOK,                  //OLD API
                 NETYPE_WEBHOOKV1,
