@@ -1052,17 +1052,20 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 		switch (selectorLevel)
 		{
 			case 0:
+				json_data_["home"]["temperature_control_mode"] = "therm";
 				json_data["home"]["rooms"][0]["id"] = roomNetatmoID;
 				//json_data["home"]["rooms"][0]["cooling_setpoint_mode"] = "off";
 				json_data["home"]["rooms"][0][setpoint_prefix + "mode"] = "home";
 				break;
 			case 10:
+				json_data_["home"]["temperature_control_mode"] = "cooling";
 				json_data["home"]["rooms"][0]["id"] = roomNetatmoID;
 				json_data["home"]["rooms"][0][setpoint_prefix + "mode"] = "manual";
 				json_data["home"]["rooms"][0][setpoint_prefix + "temperature"] = temp;
 				//json_data["home"]["rooms"][0][setpoint_prefix + "end_time"] = static_cast<Json::Int64>(end_time);
 				break;
 			case 20:
+				json_data_["home"]["temperature_control_mode"] = "auto";
 				json_data["home"]["rooms"][0]["id"] = roomNetatmoID;
 				json_data["home"]["rooms"][0][setpoint_prefix + "mode"] = "auto";
 				break;
