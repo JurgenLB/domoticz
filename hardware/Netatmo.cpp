@@ -1458,7 +1458,7 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 			//json_data {"body":{"home":{"id":
 			json_data["home"]["id"] = Home_id;
 			json_data["home"]["modules"][0]["id"] = module_id;
-			json_data["home"]["modules"][0]["fan_setpoint_from"] = "module";
+			//json_data["home"]["modules"][0]["fan_setpoint_from"] = "module";
 			//json_data["home"]["modules"][0]["fan_end_time"] = time;      // Optional
 
 			switch (newState)
@@ -1475,12 +1475,12 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 				break;
 			case 20:
 				State = true;
-				//json_data["home"]["modules"][0]["fan_mode"] = "manual";
+				json_data["home"]["modules"][0]["fan_mode"] = "manual";
 				json_data["home"]["modules"][0]["fan_speed"] = 2;        //The Fan is set to speedselection 2
 				break;
 			case 30:
 				State = true;
-				//json_data["home"]["modules"][0]["fan_mode"] = "manual";
+				json_data["home"]["modules"][0]["fan_mode"] = "manual";
 				json_data["home"]["modules"][0]["fan_speed"] = 3;        //The Fan is set to speedselection 3
 				break;
 			case 40:
