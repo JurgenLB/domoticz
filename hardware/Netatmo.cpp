@@ -1048,7 +1048,7 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 		//json_data {"body":{"home":{"id":
 		json_data["home"]["id"] = Home_id;
 		//json_data["home"]["modules"][0]["id"] = module_id;
-		// home / manual / away / frostguard mode / off
+		// home / frost guard (heating mode) / off (cooling mode) / manual / max mode
 		switch (selectorLevel)
 		{
 			case 0:
@@ -1067,7 +1067,6 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 				//json_data["home"]["rooms"][0][setpoint_prefix + "end_time"] = static_cast<Json::Int64>(end_time);
 				break;
 			case 20:
-				//cooling_setpoint_mode=auto
 				//json_data["home"]["temperature_control_mode"] = "auto";
 				json_data["home"]["rooms"][0]["id"] = roomNetatmoID;
 				json_data["home"]["rooms"][0][setpoint_prefix + "mode"] = "auto";
@@ -4800,7 +4799,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 							Log(LOG_ERROR, "NetatmoSelector: Error mode not available! %s", control_mode.c_str());
 						//UpdateValueInt(0, ID.c_str(), 0, pTypeGeneralSwitch, sSwitchTypeSelector, mrf_status, batteryLevel, nValue, sValue.c_str(), acName, bUseOnOffAction, m_Name);
 						uint64_t uid = crcId | 0x08000000;
-						m_LightDeviceID[uid] = moduleName + " - Home Mode";
+						//m_LightDeviceID[uid] = moduleName + " - Home Mode";
 						SendSelectorSwitch(uid, 18, mode, moduleName + " - Home Mode", Image, bDropdown, "Off|Cooling|auto", "", bHideOff, m_Name);   // No RF-level - Battery level visible
 						//SendSelectorSwitch(uid, 0, mode, acName, Image, bDropdown, "Off|Manual|Auto", "", bHideOff, m_Name);   // No RF-level - Battery level visible
 						// The text sensor ignores the first bits and append the childID
