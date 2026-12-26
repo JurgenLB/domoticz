@@ -3403,6 +3403,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 				crcId = Crc32(0, (const unsigned char*)module_id.c_str(), module_id.length());
 				m_ModuleIDs[Hardware_int] = crcId;
 				std::string type = module["type"].asString();
+				std::string Home_Name = m_RoomNames[home_id];
 				m_ScheduleHomes[crcId] = home_id;
 				m_Device_types[module_id] = type;
 				//*****************************************************************************//
@@ -3411,7 +3412,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 
 				nDevice.ID = crcId;
 				nDevice.ModuleName = moduleName;
-				nDevice.HomeName = ;
+				nDevice.HomeName = Home_Name;
 				nDevice.Home_id = home_id;
 				//nDevice.SignalLevel = ;
 				//nDevice.BatteryLevel = ;
