@@ -73,7 +73,7 @@ class CNetatmo : public CDomoticzHardwareBase
                 std::string roomNetatmoID;
                 std::string MAC;
                 std::string Bridge;
-                std::string device_types;
+                std::string Device_type;
                 //Json::Value Modules;
         };
 
