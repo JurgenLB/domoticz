@@ -1192,7 +1192,7 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 		//m_Room_mode[roomNetatmoID] = set_level;
 		// home / manual / away / frostguard mode / off
 
-		return SetProgramState(uid, set_level, cmnd_SetLevel);
+		return SetProgramState(uid, set_level);
 	}
 	else
 	{
