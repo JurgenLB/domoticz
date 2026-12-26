@@ -1025,8 +1025,8 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 		// setpoint_prefix = "therm_setpoint_";
 		// setpoint_prefix = "cooling_setpoint_";
 		std::string s_temp = m_Room_Temp[roomNetatmoID];
-		float temp;
-		if (s_temp.empty())
+		float temp = 0;
+		if (!s_temp.empty())
 		{
 			try
 			{
@@ -1043,7 +1043,7 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 				Log(LOG_ERROR, "NetatmoThermostat: Error setpoint");
 			}
 		}
-		Debug(DEBUG_HARDWARE, "Room temp %s value %f", s_temp.c_str(), temp);
+		Debug(DEBUG_HARDWARE, "Room temp %s value %f", s_temp.c_str(), temp); gives Room temp 20.90 value -0.000128
 		Json::Value json_data;
 		//json_data {"body":{"home":{"id":
 		json_data["home"]["id"] = Home_id;
@@ -1189,7 +1189,7 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 		//m_Room_mode[roomNetatmoID] = set_level;
 		// home / manual / away / frostguard mode / off
 
-		return SetProgramState(uid, set_level);
+		return SetProgramState(uid, set_level, cmnd_SetLevel);
 	}
 	else
 	{
@@ -1237,7 +1237,7 @@ bool CNetatmo::SetHomeMode(const int id, std::string& mode)
 /// <param name="uid">id of the device to put in away mode</param>
 /// <param name="newState">Mode of the device </param>
 /// <returns>success status</returns>
-bool CNetatmo::SetProgramState(const int uid, const int newState)
+bool CNetatmo::SetProgramState(const int uid, const int newState, const int newLevel)
 {
 	//Check if logged, logging if needed
 	if (!m_isLogged == true)
@@ -1389,6 +1389,7 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 			json_data["home"]["id"] = Home_id;
 			json_data["home"]["modules"][0]["floodlight"] = State;
 			json_data["home"]["modules"][0]["id"] = module_id;
+			//json_data["home"]["modules"][0]["brightness"] = static_cast<int>(newLevel);
 			_data = json_data.toStyledString();
 			//_data = "{\"home\":{\"id\":\"" + Home_id + "\",\"modules\":[{\"id\":\"" + module_id + "\",\"floodlight\":\"" + State + "\"}]}}" ;
 		}
@@ -1470,23 +1471,23 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 				break;
 			case 10:
 				State = true;
-				json_data["home"]["modules"][0]["fan_mode"] = "manual";
+				//json_data["home"]["modules"][0]["fan_mode"] = "manual";
 				json_data["home"]["modules"][0]["fan_speed"] = 1;        //The Fan is set to speedselection 1
 				break;
 			case 20:
 				State = true;
-				json_data["home"]["modules"][0]["fan_mode"] = "manual";
+				//json_data["home"]["modules"][0]["fan_mode"] = "manual";
 				json_data["home"]["modules"][0]["fan_speed"] = 2;        //The Fan is set to speedselection 2
 				break;
 			case 30:
 				State = true;
-				json_data["home"]["modules"][0]["fan_mode"] = "manual";
+				//json_data["home"]["modules"][0]["fan_mode"] = "manual";
 				json_data["home"]["modules"][0]["fan_speed"] = 3;        //The Fan is set to speedselection 3
 				break;
 			case 40:
 				State = true;
-				json_data["home"]["modules"][0]["fan_mode"] = "auto";
-				json_data["home"]["modules"][0]["fan_speed"] = 0;
+				//json_data["home"]["modules"][0]["fan_mode"] = "auto";
+				json_data["home"]["modules"][0]["fan_speed"] = 0;        //The Fan is set to AUTO
 				break;
 			default:
 				Log(LOG_ERROR, "Netatmo: Invalid NAC Device state!");
@@ -1524,13 +1525,13 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 		}
 		else if (type_module == "NLV" || type_module == "NLLV"  || type_module == "NLIV"  || type_module == "Z3V" || type_module == "BNAS")
 		{
-			//Debug(DEBUG_HARDWARE, "SendBlindSensor (%s) %s command %d bridge %s", Home_id.c_str(), module_id.c_str(), _state, Device_bridge.c_str());
+			//Debug(DEBUG_HARDWARE, "SendBlindSensor (%s) %s command %d bridge %s", Home_id.c_str(), module_id.c_str(), newLevel, Device_bridge.c_str());
 			//open shutter NLV BNAS NLLV NLIV Z3V
 			Json::Value json_data;
 			//json_data {"body":{"home":{"id":
 			json_data["home"]["id"] = Home_id;
 			json_data["home"]["modules"][0]["id"] = module_id;
-			json_data["home"]["modules"][0]["target_position"] = _state;
+			json_data["home"]["modules"][0]["target_position"] = static_cast<int>(newLevel);
 			json_data["home"]["modules"][0]["bridge"] = Device_bridge;
 			_data = json_data.toStyledString();
 			//_data = "{\"home\":{\"id\":\"" + Home_id + "\",\"modules\":[{\"id\":\"" + module_id + "\",\"target_position\":\"" + _state + "\"}]}}" ;
@@ -1662,7 +1663,7 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 			json_data["home"]["id"] = Home_id;
 			json_data["home"]["modules"][0]["id"] = module_id;
 			json_data["home"]["modules"][0]["bridge"] = Device_bridge;
-			json_data["home"]["modules"][0]["brightness"] = _state;
+			json_data["home"]["modules"][0]["brightness"] = static_cast<int>(newLevel);
 
 			_data = json_data.toStyledString();
 			//_data = "{\"home\":{\"id\":\"" + Home_id + "\",\"modules\":[{\"id\":\"" + module_id + "\",\"brightness\":\"" + _state + "\",\"bridge\":\"" + Device_bridge + "\"}]}}" ;
@@ -4794,12 +4795,14 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						else
 							Log(LOG_ERROR, "NetatmoSelector: Error mode not available! %s", control_mode.c_str());
 						//UpdateValueInt(0, ID.c_str(), 0, pTypeGeneralSwitch, sSwitchTypeSelector, mrf_status, batteryLevel, nValue, sValue.c_str(), acName, bUseOnOffAction, m_Name);
-						//m_LightDeviceID[crcId] = moduleName + " - Mode";
-						SendSelectorSwitch(crcId, 18, mode, moduleName + " - Mode", Image, bDropdown, "Off|Cooling|auto", "", bHideOff, m_Name);   // No RF-level - Battery level visible
-						//SendSelectorSwitch(crcId, 0, mode, acName, Image, bDropdown, "Off|Manual|Auto", "", bHideOff, m_Name);   // No RF-level - Battery level visible
-						SendTextSensor(crcId, 1, 255, control_mode.c_str(), moduleName + " - Mode");
+						uint64_t uid = crcId | 0x08000000;
+						m_LightDeviceID[uid] = moduleName + " - Home Mode";
+						SendSelectorSwitch(uid, 18, mode, moduleName + " - Home Mode", Image, bDropdown, "Off|Cooling|auto", "", bHideOff, m_Name);   // No RF-level - Battery level visible
+						//SendSelectorSwitch(uid, 0, mode, acName, Image, bDropdown, "Off|Manual|Auto", "", bHideOff, m_Name);   // No RF-level - Battery level visible
+						// The text sensor ignores the first bits and append the childID
+						SendTextSensor(crcId, 1, 255, control_mode.c_str(), moduleName + " - Home Mode");
 						//m_PowerDeviceID[crcId] FAN
-						//m_LightDeviceID[crcId] STATUS - Mode
+						//m_LightDeviceID[uid]   STATUS - Home Mode
 
 						// Temp., Hum, Setpoint - Thermostat 6
 						std::stringstream t_R;
