@@ -13787,7 +13787,7 @@ bool MainWorker::SetThermostatState(const std::string& idx, const int newState)
 	{
 		CNetatmo* pGateway = dynamic_cast<CNetatmo*>(pHardware);
 		int tIndex = atoi(idx.c_str());
-		pGateway->SetProgramState(tIndex, newState, newLevel);
+		pGateway->SetProgramState(tIndex, newState);
 		return true;
 	}
 	if (pHardware->HwdType == HTYPE_IntergasInComfortLAN2RF)
