@@ -1534,7 +1534,7 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 			//json_data {"body":{"home":{"id":
 			json_data["home"]["id"] = Home_id;
 			json_data["home"]["modules"][0]["id"] = module_id;
-			json_data["home"]["modules"][0]["target_position"] = static_cast<int>(newLevel);
+			json_data["home"]["modules"][0]["target_position"] = _state;
 			json_data["home"]["modules"][0]["bridge"] = Device_bridge;
 			_data = json_data.toStyledString();
 			//_data = "{\"home\":{\"id\":\"" + Home_id + "\",\"modules\":[{\"id\":\"" + module_id + "\",\"target_position\":\"" + _state + "\"}]}}" ;
@@ -1666,7 +1666,7 @@ bool CNetatmo::SetProgramState(const int uid, const int newState)
 			json_data["home"]["id"] = Home_id;
 			json_data["home"]["modules"][0]["id"] = module_id;
 			json_data["home"]["modules"][0]["bridge"] = Device_bridge;
-			json_data["home"]["modules"][0]["brightness"] = static_cast<int>(newLevel);
+			json_data["home"]["modules"][0]["brightness"] = _state;
 
 			_data = json_data.toStyledString();
 			//_data = "{\"home\":{\"id\":\"" + Home_id + "\",\"modules\":[{\"id\":\"" + module_id + "\",\"brightness\":\"" + _state + "\",\"bridge\":\"" + Device_bridge + "\"}]}}" ;
