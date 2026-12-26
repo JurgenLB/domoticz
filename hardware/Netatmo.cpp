@@ -1052,12 +1052,14 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 		switch (selectorLevel)
 		{
 			case 0:
+				//cooling_setpoint_mode=off
 				//json_data["home"]["temperature_control_mode"] = "heating";
 				json_data["home"]["rooms"][0]["id"] = roomNetatmoID;
 				//json_data["home"]["rooms"][0]["cooling_setpoint_mode"] = "off";
 				json_data["home"]["rooms"][0][setpoint_prefix + "mode"] = "home";
 				break;
 			case 10:
+				//cooling_setpoint_mode=manual
 				//json_data["home"]["temperature_control_mode"] = "cooling";
 				json_data["home"]["rooms"][0]["id"] = roomNetatmoID;
 				json_data["home"]["rooms"][0][setpoint_prefix + "mode"] = "manual";
@@ -1065,6 +1067,7 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 				//json_data["home"]["rooms"][0][setpoint_prefix + "end_time"] = static_cast<Json::Int64>(end_time);
 				break;
 			case 20:
+				//cooling_setpoint_mode=auto
 				//json_data["home"]["temperature_control_mode"] = "auto";
 				json_data["home"]["rooms"][0]["id"] = roomNetatmoID;
 				json_data["home"]["rooms"][0][setpoint_prefix + "mode"] = "auto";
@@ -1095,7 +1098,7 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 
 		// https://api.netatmo.com/api/switchhomeschedule?home_id=xxxxxxxxxxxxx&schedule_id=xxxxxxxxxxxxx
 		std::string home_data = "home_id=" + Home_id + "&schedule_id=" + schedule_Id;
-		Get_Response_API(NETYPE_SWITCHHOMESCHEDULE, sResult, home_data, bRet, root, _data);
+		Get_Response_API(NETYPE_API_SYNC, sResult, home_data, bRet, root, _data);
 
 		//Get_Response_API(NETYPE_SETSTATE, sResult, home_data, bRet, root, _data);
 
