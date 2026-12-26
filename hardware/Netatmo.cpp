@@ -1097,7 +1097,8 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 		_data = json_data.toStyledString();
 
 		// https://api.netatmo.com/api/switchhomeschedule?home_id=xxxxxxxxxxxxx&schedule_id=xxxxxxxxxxxxx
-		std::string home_data = "home_id=" + Home_id + "&schedule_id=" + schedule_Id;
+		//std::string home_data = "home_id=" + Home_id + "&schedule_id=" + schedule_Id;
+		std::string home_data = "";
 		Get_Response_API(NETYPE_API_SYNC, sResult, home_data, bRet, root, _data);
 
 		//Get_Response_API(NETYPE_SETSTATE, sResult, home_data, bRet, root, _data);
