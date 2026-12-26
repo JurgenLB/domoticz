@@ -1043,7 +1043,7 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 				Log(LOG_ERROR, "NetatmoThermostat: Error setpoint");
 			}
 		}
-		Debug(DEBUG_HARDWARE, "Room temp %s value %f", s_temp.c_str(), temp); gives Room temp 20.90 value -0.000128
+		Debug(DEBUG_HARDWARE, "Room temp %s value %f", s_temp.c_str(), temp);
 		Json::Value json_data;
 		//json_data {"body":{"home":{"id":
 		json_data["home"]["id"] = Home_id;
@@ -1240,7 +1240,7 @@ bool CNetatmo::SetHomeMode(const int id, std::string& mode)
 /// <param name="uid">id of the device to put in away mode</param>
 /// <param name="newState">Mode of the device </param>
 /// <returns>success status</returns>
-bool CNetatmo::SetProgramState(const int uid, const int newState, const int newLevel)
+bool CNetatmo::SetProgramState(const int uid, const int newState)
 {
 	//Check if logged, logging if needed
 	if (!m_isLogged == true)
