@@ -2188,7 +2188,7 @@ std::string CNetatmo::MakeRequestURL(const m_eNetatmoType NType, std::string dat
 		//"https://api.netatmo.com/api/getpublicdata?";
 		break;
 	case NETYPE_API_SYNC:
-		URI += "syncapi/v1/setstate?";
+		URI = "https://app.netatmo.net/syncapi/v1/setstate?";
 		break;
 	default:
 		return "";
