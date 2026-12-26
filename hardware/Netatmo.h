@@ -55,7 +55,7 @@ class CNetatmo : public CDomoticzHardwareBase
 
         bool WriteToHardware(const char *, unsigned char) override;
         void SetSetpoint(unsigned long ID, const float temp);
-        bool SetProgramState(const int uid, const int newState);
+        bool SetProgramState(const int uid, const int newState, const int newLevel);
         bool SetDimmerState(const int uid, const int newState);
         void Get_Response_API(const m_eNetatmoType& NType, std::string& sResult, std::string& home_id, bool& bRet, Json::Value& root, std::string extra_data);
 
