@@ -1183,7 +1183,7 @@ bool CNetatmo::WriteToHardware(const char* pdata, const unsigned char /*length*/
 		else if (SUB_Type == 11 && cmnd_SetLevel == 2)
 		{
 			set_level = selectorLevel;
-			//return SetDimmerState(uid, set_level);
+			//return SetDimmerState(uid, selectorLevel);
 		}
 		else
 		{
