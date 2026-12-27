@@ -187,6 +187,10 @@ void CNetatmo::Init()
 	m_bFirstTimeHomeStatus = true;
 	m_bForceSetpointUpdate = false;
 
+	{
+		std::lock_guard<std::mutex> cameraLock(m_cameraUrlMutex);
+		m_cameraVPNURLs.clear();
+	}
 	m_bForceLogin = false;
 }
 
@@ -3317,6 +3321,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 	}
 
 	//Parse module and create / update domoticz devices
+	bool bCameraAdded = false;
 	if (!root["body"]["home"]["modules"].empty())
 	{
 		if (!root["body"]["home"]["modules"].isArray())
@@ -3592,6 +3597,12 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 					if (!module["vpn_url"].empty())
 					{
 						// VPN url from camera
+						const std::string vpnUrl = module["vpn_url"].asString();
+						if (!vpnUrl.empty())
+						{
+							std::lock_guard<std::mutex> cameraLock(m_cameraUrlMutex);
+							m_cameraVPNURLs[module_id] = std::make_pair(vpnUrl, time(nullptr));
+						}
 					}
 					if (!module["is_local"].empty())
 					{
@@ -3602,6 +3613,21 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						// Camera On / Off
 
 
+					}
+					if ((type == "NACamera") || (type == "NOC") || (type == "NOC2") || (type == "NDB") || (type == "NPC"))
+					{
+						const std::string cameraAddress = "netatmo://" + std::to_string(m_HwdID) + "/" + module_id;
+						const auto existingCamera = m_sql.safe_query("SELECT ID FROM Cameras WHERE (Address=='%q')", cameraAddress.c_str());
+						if (existingCamera.empty())
+						{
+							const std::string cameraName = moduleName + " (Netatmo)";
+							m_sql.safe_query(
+								"INSERT INTO Cameras (Name, Enabled, Address, Port, Username, Password, ImageURL, Protocol, AspectRatio) "
+								"VALUES ('%q',1,'%q',0,'','','live/snapshot_720.jpg',0,1)",
+								cameraName.c_str(),
+								cameraAddress.c_str());
+							bCameraAdded = true;
+						}
 					}
 					if (!module["bridge"].empty())
 					{
@@ -4572,6 +4598,8 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 			}
 		}
 	}
+	if (bCameraAdded)
+		m_mainworker.m_cameras.ReloadCameras();
 
 	//Parse Persons
 	Log(LOG_STATUS, "Parse Persons");
@@ -4605,6 +4633,37 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 	}
 	Log(LOG_STATUS, "HomeStatus parsed");
 	return true;
+}
+
+
+/// <summary>
+/// image from camera
+/// to create/update domoticz camera's
+/// the associated WebRTC live streaming API needs evaluation & validation by Netatmo
+/// </summary>
+/// <param name="moduleID">MAC-adres from module</param>
+/// <param name="image">object to image</param>
+/// <returns></returns>
+bool CNetatmo::GetCameraSnapshot(const std::string& moduleID, std::vector<unsigned char>& image)
+{
+	std::string vpnUrl;
+	time_t urlFetchedAt = 0;
+	{
+		std::lock_guard<std::mutex> cameraLock(m_cameraUrlMutex);
+		const auto cameraUrl = m_cameraVPNURLs.find(moduleID);
+		if (cameraUrl == m_cameraVPNURLs.end())
+			return false;
+		vpnUrl = cameraUrl->second.first;
+		urlFetchedAt = cameraUrl->second.second;
+	}
+	if (time(nullptr) - urlFetchedAt >= 3 * 60 * 60)
+		return false;
+	while (!vpnUrl.empty() && vpnUrl.back() == '/')
+		vpnUrl.pop_back();
+	if (vpnUrl.empty())
+		return false;
+	std::vector<std::string> headers;
+	return HTTPClient::GETBinary(vpnUrl + "/live/snapshot_720.jpg", headers, image, 5);
 }
 
 
