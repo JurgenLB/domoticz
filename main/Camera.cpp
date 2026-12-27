@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include <iostream>
+#include <charconv>
 #include <algorithm>
 #include "Camera.h"
 #include "HTMLSanitizer.h"
@@ -13,6 +14,7 @@
 #include "WebServer.h"
 #include <libwebem/cWebem.h>
 #include <json/json.h>
+#include "../hardware/Netatmo.h"
 
 #define CAMERA_POLL_INTERVAL 30
 
@@ -536,6 +538,7 @@ bool CCameraHandler::TakeSnapshot(const uint64_t CamID, std::vector<unsigned cha
 	// is called for every device/scene/light in the getdevices/getscenes/getlightswitches JSON
 	// endpoints - freezes the whole web UI whenever a camera becomes unresponsive (issue #6804).
 	std::string szURL;
+	std::string szAddress;
 	std::string szUsername;
 	std::string szPassword;
 	std::string szImageURL;
@@ -544,10 +547,27 @@ bool CCameraHandler::TakeSnapshot(const uint64_t CamID, std::vector<unsigned cha
 		cameraDevice *pCamera = GetCamera(CamID);
 		if (pCamera == nullptr)
 			return false;
+		szAddress = pCamera->Address;
 		szURL = GetCameraURL(pCamera);
 		szUsername = pCamera->Username;
 		szPassword = pCamera->Password;
 		szImageURL = pCamera->ImageURL;
+	}
+
+	const std::string netatmoPrefix = "netatmo://";
+	if (szAddress.rfind(netatmoPrefix, 0) == 0)
+	{
+		const size_t separator = szAddress.find('/', netatmoPrefix.size());
+		if (separator == std::string::npos)
+			return false;
+		const std::string hardwareID = szAddress.substr(netatmoPrefix.size(), separator - netatmoPrefix.size());
+		const std::string moduleID = szAddress.substr(separator + 1);
+		int hardwareIndex = 0;
+		const auto parseResult = std::from_chars(hardwareID.data(), hardwareID.data() + hardwareID.size(), hardwareIndex);
+		if (parseResult.ec != std::errc() || parseResult.ptr != hardwareID.data() + hardwareID.size() || moduleID.empty())
+			return false;
+		auto *netatmo = dynamic_cast<CNetatmo *>(m_mainworker.GetHardware(hardwareIndex));
+		return netatmo != nullptr && netatmo->GetCameraSnapshot(moduleID, camimage);
 	}
 
 	szURL += "/" + szImageURL;
