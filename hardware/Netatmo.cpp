@@ -2746,7 +2746,7 @@ bool CNetatmo::ParseStationData(const std::string& sResult, const bool bIsThermo
 			nDevice.ID = crcId;
 			nDevice.ModuleName = name;
 			nDevice.StationName = station_name;
-			nDevice.home_id = home_id;
+			nDevice.Home_id = home_id;
 
 			// Find the corresponding m_tNetatmoDevice
 			std::vector<m_tNetatmoDevice>::const_iterator ittND;
@@ -3403,6 +3403,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 				crcId = Crc32(0, (const unsigned char*)module_id.c_str(), module_id.length());
 				m_ModuleIDs[Hardware_int] = crcId;
 				std::string type = module["type"].asString();
+				std::string Home_Name = m_RoomNames[home_id];
 				m_ScheduleHomes[crcId] = home_id;
 				m_Device_types[module_id] = type;
 				//*****************************************************************************//
@@ -3411,8 +3412,14 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 
 				nDevice.ID = crcId;
 				nDevice.ModuleName = moduleName;
-				nDevice.home_id = home_id;
+				nDevice.Home_id = home_id;
+				nDevice.HomeName = Home_Name;
+				nDevice.Home_id = home_id;
+				//nDevice.SignalLevel = ;
+				//nDevice.BatteryLevel = ;
 				nDevice.MAC = module_id;
+				//nDevice.Bridge = bridge;
+				nDevice.Device_type = type;
 
 				std::string ID;
 				std::string ID2;
@@ -3605,6 +3612,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 						std::string Module_Name = moduleName + " - Bridge";
 						std::string bridgeValue = Bridge_Name + " " + bridge;
 						nDevice.StationName = Bridge_Name;
+						nDevice.Bridge = bridge;
 					}
 					if (!module["boiler_valve_comfort_boost"].empty())
 					{
