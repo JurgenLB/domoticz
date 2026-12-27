@@ -38,6 +38,9 @@ class CNetatmo : public CDomoticzHardwareBase
                 NETYPE_SYNCHOMESCHEDULE,
                 NETYPE_SWITCHHOMESCHEDULE,
 
+                NETYPE_OFFER_WEBRTC,
+                NETYPE_TERMINATE_WEBRTC,
+
                 NETYPE_ADDWEBHOOK,                   //OLD API
                 NETYPE_DROPWEBHOOK,                  //OLD API
                 NETYPE_WEBHOOKV1,
@@ -63,11 +66,14 @@ class CNetatmo : public CDomoticzHardwareBase
                 std::string ModuleName;
                 std::string StationName;
                 std::vector<std::string> ModulesIDs;
-                std::string home_id;
+                std::string HomeName;
+                std::string Home_id;
                 int SignalLevel;
                 int BatteryLevel;
                 std::string roomNetatmoID;
                 std::string MAC;
+                std::string Bridge;
+                std::string Device_type;
                 //Json::Value Modules;
         };
 
