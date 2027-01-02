@@ -3477,14 +3477,14 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 				if (!module["last_seen"].empty())
 				{
 					tNetatmoLastUpdate = static_cast<size_t>(module["last_seen"].asFloat());
-					// Check when module last updated values unless for Gateway and Wireless Switch / Smoke detector
+					// Check when module last updated values unless for Gateway and Wireless Switch / Smoke detector / CO detector
 					if (type == "NLG")
 					{
 						tNetatmoLastUpdate = 0;
 						m_DeviceBridge[home_id] = module_id;
 						//Debug(DEBUG_HARDWARE, "DeviceBridge %s in %s", module_id.c_str(), home_id.c_str());
 					}
-					else if ((type == "NLT") || (type == "NSD"))
+					else if ((type == "NLT") || (type == "NSD") || (type == "NCO"))
 					{
 						tNetatmoLastUpdate = 0;
 					}
@@ -4567,7 +4567,7 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 					{
 						continue;
 					}
-					if ((type == "NACamera") || (type == "NCO") || (type == "NDB") || (type == "NOC") || (type == "NOC2") || (type == "NSD") || (type == "NIS") || (type == "NDL") || (type == "NPC"))
+					if ((type == "NACamera") || (type == "NCO") || (type == "NDB") || (type == "NOC") || (type == "NOC2") || (type == "NO2") || (type == "NSD") || (type == "NIS") || (type == "NDL") || (type == "NPC"))
 					{
 						//Only use Get Events when correct device is presend
 						m_bPollGetEvents = true;
