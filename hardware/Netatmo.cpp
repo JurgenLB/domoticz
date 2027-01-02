@@ -1917,6 +1917,12 @@ std::string CNetatmo::MakeRequestURL(const m_eNetatmoType NType, std::string dat
 		URI += "api/switchhomeschedule?";
 		//"https://api.netatmo.com/api/switchhomeschedule?";
 		break;
+	case NETYPE_OFFER_WEBRTC:
+		URI += "api/webrtc/offer?";
+		break;
+	case NETYPE_TERMINATE_WEBRTC:
+		URI += "api/webrtc/terminate?";
+		break;
 	case NETYPE_ADDWEBHOOK:        // OLD API - NEW is /webhooks/v1
 		URI += "api/addwebhook?";
 		//"https://api.netatmo.com/api/addwebhook?";
@@ -3471,14 +3477,14 @@ bool CNetatmo::ParseHomeStatus(const std::string& sResult, Json::Value& root, st
 				if (!module["last_seen"].empty())
 				{
 					tNetatmoLastUpdate = static_cast<size_t>(module["last_seen"].asFloat());
-					// Check when module last updated values unless for Gateway and Wireless Switch
+					// Check when module last updated values unless for Gateway and Wireless Switch / Smoke detector
 					if (type == "NLG")
 					{
 						tNetatmoLastUpdate = 0;
 						m_DeviceBridge[home_id] = module_id;
 						//Debug(DEBUG_HARDWARE, "DeviceBridge %s in %s", module_id.c_str(), home_id.c_str());
 					}
-					else if (type == "NLT")
+					else if ((type == "NLT") || (type == "NSD"))
 					{
 						tNetatmoLastUpdate = 0;
 					}
