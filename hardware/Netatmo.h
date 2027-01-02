@@ -1,5 +1,8 @@
 #pragma once
 
+#include <ctime>
+#include <mutex>
+#include <utility>
 #include "DomoticzHardware.h"
 #include "../main/BaroForecastCalculator.h"
 
@@ -57,6 +60,7 @@ class CNetatmo : public CDomoticzHardwareBase
         void SetSetpoint(unsigned long ID, const float temp);
         bool SetProgramState(const int uid, const int newState);
         bool SetDimmerState(const int uid, const int newState);
+        bool GetCameraSnapshot(const std::string& moduleID, std::vector<unsigned char>& image);
         void Get_Response_API(const m_eNetatmoType& NType, std::string& sResult, std::string& home_id, bool& bRet, Json::Value& root, std::string extra_data);
 
       private:
@@ -180,6 +184,8 @@ class CNetatmo : public CDomoticzHardwareBase
 	std::map<std::string, int> m_selected_Schedule;
 	std::map<std::string, std::map<int, std::string>> m_Scenarios;
 	std::map<std::string, std::string> m_selectedScenario;
+	std::mutex m_cameraUrlMutex;
+	std::map<std::string, std::pair<std::string, time_t>> m_cameraVPNURLs;
 
 	std::map<int, CBaroForecastCalculator> m_forecast_calculators;
 
